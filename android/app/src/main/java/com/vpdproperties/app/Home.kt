@@ -120,7 +120,7 @@ private fun Status(s: Store) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(t("নতুন প্রজেক্ট এলে ফোনে জানান", "Notify me about new projects"), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Text(t("নতুন প্রজেক্ট ও প্রতিদিনের লেখা ফোনে জানান", "Notify me about projects and daily guides"), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             Switch(s.notify, { on -> if (on && Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else s.notify(on) }, Modifier.semantics { contentDescription = t("নতুন প্রজেক্টের নোটিফিকেশন", "New project notifications") })
         }
     }
@@ -180,6 +180,19 @@ private fun Room() = Column(Modifier.fillMaxWidth().background(Color(0xFF0B1D28)
     Text(t("ছবিটি কাল্পনিক নকশা।", "Imaginary design."), Modifier.padding(horizontal = Side, vertical = 18.dp), color = Color(0xFFB9CBD1), style = MaterialTheme.typography.bodySmall)
 }
 
+/** ঘরে ঢোকা, রং বদল, চারপাশ */
+@Composable
+private fun Inside(nav: Nav) = Column(Modifier.fillMaxWidth().background(Color(0xFF0B1D28))) {
+    Image(painterResource(R.drawable.bed), t("শোবার ঘর, কাল্পনিক নকশা", "Bedroom, imaginary design"), Modifier.fillMaxWidth().aspectRatio(1.5f).clickable { nav.page = "tour" }, contentScale = ContentScale.Crop)
+    Column(Modifier.padding(horizontal = Side, vertical = 30.dp)) {
+        Text(t("ফ্ল্যাটের ভেতরে ঘুরে দেখুন", "Step inside the flat"), color = Color.White, style = MaterialTheme.typography.headlineMedium)
+        Text(t("৩৬০ ডিগ্রিতে এক ঘর থেকে আরেক ঘরে যান, নিজের পছন্দে রং বদলান।", "Walk from room to room in 360 degrees and try your own colours."), Modifier.padding(top = 8.dp, bottom = 20.dp), color = Color(0xFFC6D6DA))
+        Big(t("ভেতরে ঢুকুন", "Step inside"), Modifier.testTag("go-tour")) { nav.page = "tour" }; Spacer(Modifier.height(10.dp))
+        Line(t("রং ও টাইলস বদলান", "Change colours and tiles"), Modifier.testTag("go-paint"), Color.White) { nav.page = "paint" }; Spacer(Modifier.height(10.dp))
+        Line(t("ভবনের চারপাশ ঘুরে দেখুন", "Go around the building"), Modifier.testTag("go-around"), Color.White) { nav.page = "around" }
+    }
+}
+
 @Composable
 private fun Today(s: Store, nav: Nav) { val g = s.site.today ?: return
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = Side, vertical = 44.dp).testTag("today")) {
@@ -210,7 +223,12 @@ fun Home(s: Store, nav: Nav) {
         item("status") { Status(s) }
         item("stages") { Stages(s) }
         item("room") { Room() }
+        item("tour") { Inside(nav) }
         item("today") { Today(s, nav) }
+        item("more") { Column(Modifier.padding(horizontal = Side, vertical = 36.dp)) {
+            listOf(Triple("visit", t("দেখা করার সময় নিন", "Book a visit"), t("দিন আর সময় বেছে পাঠান", "Choose a day and time")), Triple("ask", t("প্রশ্ন করুন", "Ask a question"), t("জমি, কাগজ, খরচ নিয়ে সঙ্গে সঙ্গে উত্তর", "Quick answers on land, papers and cost")), Triple("news", t("পেজের খবর", "Updates"), t("ফেসবুক পেজের নতুন পোস্ট", "New posts from our Facebook page")), Triple("owner", t("শেয়ার মালিকের পাতা", "Share owner page"), t("নিজের কিস্তি, খরচ ও কাজের ছবি", "Your payments, costs and progress"))).forEach { (k, a, b) ->
+                Column(Modifier.fillMaxWidth().clickable { nav.page = k }.padding(vertical = 16.dp).testTag("go-$k")) { Text(a, style = MaterialTheme.typography.titleLarge); Text(b, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) } } }
         item("areas") { Areas(s, nav) }
         item("land") {
             Column(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {

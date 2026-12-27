@@ -11,6 +11,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -39,7 +40,7 @@ private val TABS = listOf(
 /** এক পাতা থেকে আরেক পাতায় যাওয়া; area ও land যোগাযোগের ফর্মে বসে */
 class Nav { var tab by mutableIntStateOf(0); var area by mutableStateOf(""); var land by mutableStateOf(false); var sky by mutableStateOf(true)
     fun ask(area: String = "", land: Boolean = false) { this.area = area; this.land = land; tab = 4 }
-    var guide by mutableStateOf<String?>(null); fun read(slug: String) { guide = slug; tab = 2 } }
+    var page by mutableStateOf<String?>(null); var guide by mutableStateOf<String?>(null); fun read(slug: String) { guide = slug; tab = 2 } }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,9 +53,10 @@ class MainActivity : ComponentActivity() {
                 val nav = remember { Nav().apply { tab = keep } }
                 LaunchedEffect(nav.tab) { keep = nav.tab }
                 LaunchedEffect(Unit) { withContext(Dispatchers.IO) { s.fetch() }?.let { s.site = it } }
-                val dark = isSystemInDarkTheme() || (nav.tab == 0 && nav.sky)
+                val dark = isSystemInDarkTheme() || nav.page == "tour" || nav.page == "around" || (nav.page == null && nav.tab == 0 && nav.sky)
                 DisposableEffect(dark) { enableEdgeToEdge(SystemBarStyle.auto(C.TRANSPARENT, C.TRANSPARENT) { dark }); onDispose {} }
                 BackHandler(nav.tab != 0) { if (nav.tab == 2 && nav.guide != null) nav.guide = null else nav.tab = 0 }
+                Box(Modifier.fillMaxSize()) {
                 Scaffold(contentWindowInsets = WindowInsets(0), bottomBar = {
                     Column {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -73,6 +75,9 @@ class MainActivity : ComponentActivity() {
                     }
                     // ঘড়ির পেছনে পর্দা, যাতে নিচের লেখা মিশে না যায়; হোমের ছবির ওপর লাগে না
                     if (nav.tab != 0 || !nav.sky) Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(MaterialTheme.colorScheme.background))
+                }
+                AnimatedContent(nav.page, Modifier.fillMaxSize(), { (fadeIn(tween(300)) + slideInVertically(tween(340)) { it / 12 }) togetherWith fadeOut(tween(200)) }, label = "page") { p -> if (p != null) Surface(Modifier.fillMaxSize()) { Extra(s, nav, p) } }
+                BackHandler(nav.page != null) { nav.page = null }
                 }
             }
         }

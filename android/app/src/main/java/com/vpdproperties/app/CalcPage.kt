@@ -62,6 +62,7 @@ fun CalcPage(s: Store) {
     var c by rememberSaveable(stateSaver = Saver<Calc, String>({ it.json().toString() }, { Calc.of(JSONObject(it)) })) { mutableStateOf(Calc()) }
     var pick by rememberSaveable { mutableIntStateOf(4) }
     var market by rememberSaveable { mutableStateOf("") }
+    var down by rememberSaveable { mutableIntStateOf(30) }; var months by rememberSaveable { mutableIntStateOf(30) }; var loan by rememberSaveable { mutableFloatStateOf(30f) }; var rate by rememberSaveable { mutableFloatStateOf(12f) }; var years by rememberSaveable { mutableIntStateOf(10) }
     val p = pick.coerceAtMost(c.n - 1)
     LazyColumn(Modifier.fillMaxSize().imePadding().testTag("calc"), contentPadding = PaddingValues(Side, 0.dp, Side, 40.dp)) {
         item { Head(t("আপনার শেয়ারে কত পড়বে?", "What would your share cost?"), t("শুরুর সংখ্যাগুলো উদাহরণ। দাগ টেনে আপনার জানা দর বসান।", "The starting numbers are examples. Drag the sliders to the prices you know.")) }
@@ -95,6 +96,17 @@ fun CalcPage(s: Store) {
                 Line(t("কাউকে পাঠান", "Share")) { x.share(t("ল্যান্ড শেয়ারের হিসাব (আনুমানিক)", "Land-share estimate") + "\n${c.text()}\n" + t("একটি শেয়ার: ", "One share: ") + money(c.share) + "\n$SITE" + t("/#hisab", "/en/#hisab")) }
             }
         }
+        item { Column(Modifier.padding(top = 40.dp).testTag("kisti")) {
+            fun k(n: Double) = t(num(n) + " টাকা", "Tk " + num(n)); val first = c.share * down / 100; val e = emi(loan * 1e5, rate.toDouble(), years)
+            Text(t("মাসে কত করে দিতে হবে?", "How much each month?"), style = MaterialTheme.typography.headlineSmall)
+            Range(t("শুরুতে দেবেন", "Paid at the start"), bn(down) + "%", down.toFloat(), 5f..80f, 1f) { down = it.toInt() }; Range(t("বাকিটা কত মাসে", "Months for the rest"), bn(months) + t(" মাস", " months"), months.toFloat(), 6f..60f, 1f) { months = it.toInt() }
+            Row2(t("শুরুতে", "At the start"), k(first)); Row2(t("প্রতি মাসে", "Each month"), k((c.share - first) / months))
+            Spacer(Modifier.height(18.dp)); Line(t("হিসাবটি PDF করে পাঠান", "Share as PDF"), Modifier.testTag("pdf")) { x.pdf(s.site, c, down, months) }
+            Text(t("ব্যাংকঋণ নিলে", "With a bank loan"), Modifier.padding(top = 38.dp), style = MaterialTheme.typography.headlineSmall)
+            Range(t("ঋণের পরিমাণ", "Loan amount"), num(loan.toDouble()) + t(" লাখ", " lakh"), loan, 5f..200f, 1f) { loan = it }; Range(t("বছরে সুদ", "Yearly interest"), num(rate.toDouble(), 2) + "%", rate, 5f..20f, .25f) { rate = it }; Range(t("কত বছরে শোধ", "Years to repay"), bn(years) + t(" বছর", " years"), years.toFloat(), 1f..25f, 1f) { years = it.toInt() }
+            Row2(t("মাসিক কিস্তি", "Monthly payment"), k(e)); Row2(t("মোট সুদ", "Total interest"), k(e * years * 12 - loan * 1e5))
+            Text(t("সুদের হার উদাহরণ, আপনার ব্যাংকের হার বসান। প্রসেসিং ফি ও বিমা ধরা নেই।", "The rate is an example. Enter your bank’s rate. Fees and insurance are not included."), Modifier.padding(top = 10.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        } }
         if (s.saved.isNotEmpty()) item { Text(t("রেখে দেওয়া হিসাব", "Saved calculations"), Modifier.padding(top = 38.dp, bottom = 6.dp), style = MaterialTheme.typography.headlineSmall) }
         items(s.saved.size) { i ->
             val o = s.saved[i]

@@ -8,11 +8,12 @@ export const forget = () => { memo = null }
 /** ডেটাবেস না মিললেও সাইট চলে: তখন কোডে রাখা তথ্য দেখায় */
 export async function load(env, fresh) {
   if (!fresh && memo && Date.now() - at < 30e3 && memo.day === today()) return memo
-  let set = {}, projects = [], own = []
+  let set = {}, projects = [], own = [], posts = [], recs = []
   try {
-    const [a, b, c] = await env.DB.batch([env.DB.prepare('SELECT k,v FROM settings'), env.DB.prepare('SELECT * FROM projects ORDER BY sort DESC,id DESC'), env.DB.prepare('SELECT * FROM guides')])
+    const [a, b, c, p, r2] = await env.DB.batch([env.DB.prepare('SELECT k,v FROM settings'), env.DB.prepare('SELECT * FROM projects ORDER BY sort DESC,id DESC'), env.DB.prepare('SELECT * FROM guides'), env.DB.prepare('SELECT id,at,v FROM posts WHERE live=1 ORDER BY at DESC LIMIT 60'), env.DB.prepare("SELECT * FROM recs WHERE live=1 AND type IN('flat','review','progress') ORDER BY date DESC,id DESC LIMIT 600")])
     for (const r of a.results) if (r.k[0] !== '_') set[r.k] = JSON.parse(r.v)
     projects = b.results.map(r => ({ id: r.id, live: !!r.live, ...JSON.parse(r.v) })); own = c.results
+    posts = p.results.map(r => ({ id: r.id, at: r.at, ...JSON.parse(r.v) })); recs = r2.results.map(r => ({ id: r.id, type: r.type, pid: r.pid, date: r.date, ...JSON.parse(r.v) }))
   } catch (e) { if (fresh) throw e }
   const s = { ...DEF, ...set }, day = today(), byslug = Object.fromEntries(own.map(r => [r.slug, r]))
   const all = GUIDES.map((g, i) => { const r = byslug[g.slug]; delete byslug[g.slug]; const v = r?.v ? JSON.parse(r.v) : g
@@ -23,7 +24,7 @@ export async function load(env, fresh) {
   // লেখা ফুরালেও প্রতিদিন আলাদা একটি সামনে আসে
   const n = Math.floor(Date.parse(day) / 864e5), pick = guides.length && guides[0].date === day ? guides[0] : guides[n % (guides.length || 1)]
   const areas = s.areas.trim() ? s.areas.split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0]).map(([b, e]) => AREAS.find(a => a[1] === b) || [null, b, e || b]) : AREAS
-  memo = { s, day, projects: projects.filter(p => p.live), allProjects: projects, guides, allGuides: all, pick, areas }; at = Date.now()
+  memo = { s, day, projects: projects.filter(p => p.live), allProjects: projects, guides, allGuides: all, pick, areas, posts, flats: recs.filter(r => r.type === 'flat').map(({ id, pid, floor, unit, size, price, status }) => ({ id, pid, floor, unit, size, price, status })), reviews: recs.filter(r => r.type === 'review'), progress: recs.filter(r => r.type === 'progress' && r.open === '1') }; at = Date.now()
   return memo
 }
 export const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...h } })

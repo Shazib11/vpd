@@ -1,29 +1,24 @@
-import { load, forget, json, sha, hex, today } from '../../src/lib/store.js'
-import { AREAS } from '../../src/lib/text.js'
-const now = () => Math.floor(Date.now() / 1000), cut = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n)
-const bnNum = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
-/** একই জায়গা থেকে বারবার চেষ্টা আটকায় */
-async function limit(env, k, max, secs) {
-  const r = await env.DB.prepare('INSERT INTO tries(k,n,exp) VALUES(?1,1,?2) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN exp<?3 THEN 1 ELSE n+1 END, exp=CASE WHEN exp<?3 THEN ?2 ELSE exp END RETURNING n').bind(k, now() + secs, now()).first()
-  return r.n > max
-}
-const who = async (env, req, what) => what + ':' + (await sha((env.SETUP || 'x') + (req.headers.get('cf-connecting-ip') || ''))).slice(0, 24)
-async function hash(pw, salt) {
-  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits'])
-  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, k, 256))
-}
-const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0 }
-const rnd = () => hex(crypto.getRandomValues(new Uint8Array(32)))
-const get = async (env, k) => { const r = await env.DB.prepare('SELECT v FROM settings WHERE k=?').bind(k).first(); return r ? JSON.parse(r.v) : null }
-const put = (env, k, v) => env.DB.prepare('INSERT INTO settings(k,v) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET v=?2').bind(k, JSON.stringify(v))
+import { load, forget, json, sha, today } from '../../src/lib/store.js'
+import { AREAS, FAQ, DOCS, HELP } from '../../src/lib/text.js'
+import { now, cut, bnNum, phoneOf, rnd, same, hash, limit, who, get, put, image } from '../../src/lib/util.js'
+import { ring, vapid, HOSTS } from '../../src/lib/push.js'
+import { connect, sync, read, plain } from '../../src/lib/fb.js'
+import { cron, backup } from '../../src/lib/cron.js'
+import { owner } from '../../src/lib/owner.js'
 const cookie = (t, age) => `vpd_s=${t}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`
-async function enter(env) { const t = rnd(); await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE exp<?').bind(now()), env.DB.prepare('INSERT INTO sessions VALUES(?,?)').bind(await sha(t), now() + 30 * 86400)]); return json({ ok: 1 }, 200, { 'set-cookie': cookie(t, 30 * 86400) }) }
+async function enter(env, uid, more = {}) { const t = rnd(); await env.DB.prepare('INSERT INTO sessions(t,exp,uid) VALUES(?,?,?)').bind(await sha(t), now() + 30 * 86400, uid).run(); return json({ ok: 1, ...more }, 200, { 'set-cookie': cookie(t, 30 * 86400) }) }
+/** পাসওয়ার্ড ভুলে গেলে কাজে লাগে; একেকটি একবার চলে, শুধু ছাপ রাখা হয় */
+async function codes(env) { const abc = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', L = Array.from({ length: 6 }, () => [...crypto.getRandomValues(new Uint8Array(12))].map((x, i) => abc[x % 31] + (i === 3 || i === 7 ? '-' : '')).join('')); await put(env, '_rec', await Promise.all(L.map(c => sha('rec:' + c)))).run(); return L }
 
 export async function onRequest({ request: q, env, params }) {
   const p = (params.path || []).join('/'), m = q.method, u = new URL(q.url)
   try {
     if (m !== 'GET') { const o = q.headers.get('origin'); if (o && o !== u.origin) return json({ e: 'origin' }, 403) }
     if (p === 'app.json' && m === 'GET') return app(env)
+    if (p === 'help.json' && m === 'GET') return help(env)
+    if (p === 'upload' && m === 'POST') return upload(env, q)
+    if (p === 'cron' && m === 'POST') return env.CRON && same(q.headers.get('x-cron') || '', env.CRON) ? json(await cron(env)) : json({ e: 'no' }, 403)
+    if (p.startsWith('malik/')) return owner(env, q, p.slice(6), m)
     if (p === 'hit' && m === 'POST') return hit(env, q)
     if (p === 'lead' && m === 'POST') return lead(env, q)
     if (p.startsWith('admin/')) return admin(env, q, p.slice(6), m, u)
@@ -32,9 +27,22 @@ export async function onRequest({ request: q, env, params }) {
 }
 async function app(env) {
   const d = await load(env), s = d.s, img = p => ({ ...p, live: undefined, img: p.img ? u0 + p.img : '' }), u0 = 'https://vpdproperties.pages.dev'
-  return json({ phone: s.phone, address: [s.addressBn, s.addressEn], facebook: s.facebook, notice: [s.noticeBn, s.noticeEn], areas: d.areas.map(a => [a[1], a[2]]), projects: d.projects.map(img), pick: d.pick?.slug || '', guides: d.guides.slice(0, 60).map(g => ({ slug: g.slug, date: g.date, bn: g.bn, en: g.en })) }, 200, { 'cache-control': 'public, max-age=300' })
+  return json({ phone: s.phone, address: [s.addressBn, s.addressEn], facebook: s.facebook, notice: [s.noticeBn, s.noticeEn], areas: d.areas.map(a => [a[1], a[2]]), projects: d.projects.map(img), posts: d.posts.slice(0, 30).map(p => ({ id: p.id, at: p.at, bn: p.bn, en: p.en, titleBn: p.titleBn, titleEn: p.titleEn, img: p.img ? u0 + p.img : '', link: p.link })), flats: d.flats, reviews: d.reviews, about: [s.aboutBn, s.aboutEn], hours: [s.hoursBn, s.hoursEn], pick: d.pick?.slug || '', guides: d.guides.slice(0, 60).map(g => ({ slug: g.slug, date: g.date, bn: g.bn, en: g.en })) }, 200, { 'cache-control': 'public, max-age=300' })
 }
-const PAGES = ['home', 'share', 'jomi', 'guide', 'elaka', 'privacy']
+async function help(env) {
+  const d = await load(env), L = HELP.filter(x => !(d.projects.length && x[4] === '/#agroho') && !(x[4] === '/dekha/' && !d.s.visits)).map(x => [x[0], x[1], x[2], x[3], x[4], x[5]])
+  for (const x of FAQ) L.push([x[0][0], x[1][0], x[0][1], x[1][1], ''])
+  for (const x of DOCS) L.push([x[0][0], x[1][0], x[0][1], x[1][1], '/#kagoj'])
+  for (const g of d.guides) g.bn.s.forEach((s, i) => { const e = g.en?.s[i] || ['', '']; L.push([s[0] || g.bn.t, e[0] || g.en?.t || '', s[1], e[1], `/guide/${g.slug}/`]) })
+  return json(L, 200, { 'cache-control': 'public, max-age=600' })
+}
+/** জমির ছবি বা কাগজ: গোপনে থাকে, শুধু অ্যাডমিন দেখেন; ফর্ম না পাঠালে এক দিনে মুছে যায় */
+async function upload(env, q) {
+  if (await limit(env, await who(env, q, 'u'), 12, 3600)) return json({ e: 'many' }, 429)
+  const i = await image(q, 1.6e6); if (!i) return json({ e: 'img' }, 400)
+  const k = rnd(16) + '.' + i.x; await env.MEDIA.put('priv/' + k, i.a, { metadata: { t: i.t }, expirationTtl: 86400 }); return json({ id: k })
+}
+const PAGES = ['home', 'share', 'jomi', 'guide', 'elaka', 'privacy', 'flat', 'hisab', 'khobor', 'about', 'project', 'dekha']
 async function hit(env, q) {
   const b = await q.json().catch(() => ({})), page = PAGES.includes(b.p) ? b.p : null
   if (!page || /bot|crawl|spider|preview/i.test(q.headers.get('user-agent') || '')) return json({})
@@ -46,55 +54,116 @@ async function hit(env, q) {
 async function lead(env, q) {
   const b = await q.json().catch(() => null); if (!b) return json({ e: 'bad' }, 400)
   if (b.site) return json({ ok: 1 }) // রোবটের ফাঁদ
-  const name = cut(b.name, 60), phone = bnNum(b.phone || '').replace(/\D/g, '').replace(/^88/, ''), kind = b.kind === 'jomi' ? 'jomi' : 'flat'
-  if (!name || !/^01[3-9]\d{8}$/.test(phone)) return json({ e: 'bad' }, 400)
+  const name = cut(b.name, 60), phone = phoneOf(b.phone || ''), kind = ['jomi', 'visit'].includes(b.kind) ? b.kind : 'flat'
+  if (!name || !phone) return json({ e: 'bad' }, 400)
   if (await limit(env, await who(env, q, 'l'), 8, 3600)) return json({ e: 'many' }, 429)
-  const area = cut(Array.isArray(b.area) ? b.area.slice(0, 12).join(', ') : b.area, 200), v = [area, cut(b.size, 60), cut(b.road, 60), cut(b.more, 400), b.lang === 'en' ? 'en' : 'bn', cut(b.src, 40)]
+  let slot = ''; if (kind === 'visit') { const [d, h] = String(b.slot || '').split(' '), max = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10); if (!/^\d{4}-\d\d-\d\d$/.test(d) || d < today() || d > max || !['10-12', '12-3', '3-6', '6-8'].includes(h)) return json({ e: 'slot' }, 400); slot = d + ' ' + h }
+  const files = []; for (const k of (Array.isArray(b.files) ? b.files : []).slice(0, 4)) if (/^[a-f0-9]{32}\.(jpg|webp)$/.test(k)) { const r = await env.MEDIA.getWithMetadata('priv/' + k, 'arrayBuffer'); if (r.value) { await env.MEDIA.put('priv/' + k, r.value, { metadata: r.metadata }); files.push(k) } }
+  const loc = /^-?\d{1,2}\.\d{2,8},-?\d{1,3}\.\d{2,8}$/.test(b.loc || '') ? b.loc : ''
+  const area = cut(Array.isArray(b.area) ? b.area.slice(0, 12).join(', ') : b.area, 200), v = [area, cut(b.size, 60), cut(b.road, 60), cut(b.more, 400), b.lang === 'en' ? 'en' : 'bn', cut(b.src, 40), slot, loc, files.join(',')]
   const old = await env.DB.prepare("SELECT id FROM leads WHERE phone=? AND kind=? AND status='new' AND at>?").bind(phone, kind, new Date(Date.now() - 864e5).toISOString()).first()
-  if (old) await env.DB.prepare('UPDATE leads SET name=?,area=?,size=?,road=?,more=?,lang=?,src=? WHERE id=?').bind(name, ...v, old.id).run()
-  else await env.DB.prepare('INSERT INTO leads(at,kind,name,phone,area,size,road,more,lang,src) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(new Date().toISOString(), kind, name, phone, ...v).run()
+  if (old) await env.DB.prepare("UPDATE leads SET name=?1,area=?2,size=?3,road=?4,more=?5,lang=?6,src=?7,slot=?8,loc=CASE WHEN ?9='' THEN loc ELSE ?9 END,files=CASE WHEN ?10='' THEN files ELSE ?10 END WHERE id=?11").bind(name, ...v, old.id).run()
+  else { await env.DB.prepare('INSERT INTO leads(at,kind,name,phone,area,size,road,more,lang,src,slot,loc,files) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(new Date().toISOString(), kind, name, phone, ...v).run()
+    await ring(env, { flat: 'নতুন একজন ফ্ল্যাট চান', jomi: 'একজন জমির তথ্য দিয়েছেন', visit: 'একজন দেখা করতে চান' }[kind], area || 'প্যানেলে বিস্তারিত দেখুন।', 'lead').catch(() => 0) }
   return json({ ok: 1 })
 }
+const TYPES = { flat: 1, member: 1, plan: 1, pay: 1, cost: 1, progress: 1, notice: 1, poll: 1, review: 1 }
 async function admin(env, q, p, m, u) {
   const body = async () => (q.headers.get('content-type') || '').includes('json') ? await q.json().catch(() => ({})) : {}
+  const boss = () => env.DB.prepare("SELECT * FROM users WHERE role='owner' ORDER BY id LIMIT 1").first()
   if (p === 'setup' && m === 'POST') {
     if (await limit(env, await who(env, q, 's'), 8, 900)) return json({ e: 'many' }, 429)
-    if (await get(env, '_pw')) return json({ e: 'done' }, 409)
+    if (await boss()) return json({ e: 'done' }, 409)
     const b = await body(); if (!env.SETUP || !same(String(b.code || '').trim(), env.SETUP)) return json({ e: 'code' }, 403)
     if (String(b.password || '').length < 8) return json({ e: 'short' }, 400)
-    const salt = rnd(); await put(env, '_pw', { salt, h: await hash(b.password, salt) }).run(); return enter(env)
+    const salt = rnd(); await env.DB.prepare("INSERT INTO users(name,role,salt,h) VALUES('admin','owner',?,?)").bind(salt, await hash(b.password, salt)).run(); return enter(env, (await boss()).id, { codes: await codes(env) })
   }
   if (p === 'login' && m === 'POST') {
     if (await limit(env, await who(env, q, 'p'), 8, 900) || await limit(env, 'p:all', 80, 900)) return json({ e: 'many' }, 429)
-    const pw = await get(env, '_pw'), b = await body(), got = await hash(String(b.password || ''), pw?.salt || 'x'); if (!pw) return json({ e: 'setup' }, 409)
-    if (!same(got, pw.h)) return json({ e: 'wrong' }, 403)
-    await env.DB.prepare('DELETE FROM tries WHERE k=?').bind(await who(env, q, 'p')).run(); return enter(env)
+    const b = await body(), name = cut(b.name, 40).toLowerCase() || 'admin', x = await env.DB.prepare('SELECT * FROM users WHERE name=?').bind(name).first(), got = await hash(String(b.password || ''), x?.salt || 'x')
+    if (!await boss()) return json({ e: 'setup' }, 409)
+    if (!x || !same(got, x.h)) return json({ e: 'wrong' }, 403)
+    await env.DB.prepare('DELETE FROM tries WHERE k=?').bind(await who(env, q, 'p')).run(); return enter(env, x.id)
+  }
+  if (p === 'recover' && m === 'POST') {
+    if (await limit(env, await who(env, q, 'r'), 6, 3600) || await limit(env, 'r:all', 40, 3600)) return json({ e: 'many' }, 429)
+    const b = await body(), h = await sha('rec:' + String(b.code || '').trim().toUpperCase()), L = await get(env, '_rec') || [], x = await boss(); if (!x || !L.includes(h)) return json({ e: 'code' }, 403)
+    if (String(b.password || '').length < 8) return json({ e: 'short' }, 400)
+    const salt = rnd(); await env.DB.batch([env.DB.prepare('UPDATE users SET salt=?,h=? WHERE id=?').bind(salt, await hash(b.password, salt), x.id), env.DB.prepare('DELETE FROM sessions'), put(env, '_rec', L.filter(c => c !== h))]); return enter(env, x.id)
   }
   const tok = (q.headers.get('cookie') || '').match(/(?:^|;\s*)vpd_s=([a-f0-9]{64})/)?.[1], th = tok && await sha(tok)
-  if (!th || !await env.DB.prepare('SELECT 1 FROM sessions WHERE t=? AND exp>?').bind(th, now()).first()) return json({ e: 'login', setup: !await get(env, '_pw') }, 401)
-  const [what, id] = p.split('/'), ok = async () => { forget(); return json({ ok: 1 }) }
-  if (what === 'logout' && m === 'POST') { await env.DB.prepare(id === 'all' ? 'DELETE FROM sessions WHERE t<>?1 OR 1' : 'DELETE FROM sessions WHERE t=?1').bind(th).run(); return json({ ok: 1 }, 200, { 'set-cookie': cookie('', 0) }) }
-  if (what === 'password' && m === 'POST') { const b = await body(), pw = await get(env, '_pw'); if (await limit(env, 'pc', 10, 900)) return json({ e: 'many' }, 429); if (!same(await hash(String(b.old || ''), pw.salt), pw.h)) return json({ e: 'wrong' }, 403); if (String(b.password || '').length < 8) return json({ e: 'short' }, 400); const salt = rnd(); await env.DB.batch([put(env, '_pw', { salt, h: await hash(b.password, salt) }), env.DB.prepare('DELETE FROM sessions WHERE t<>?').bind(th)]); return json({ ok: 1 }) }
+  const me = th && await env.DB.prepare('SELECT u.id,u.name,u.role,u.salt,u.h FROM sessions s JOIN users u ON u.id=s.uid WHERE s.t=? AND s.exp>?').bind(th, now()).first()
+  if (!me) return json({ e: 'login', setup: !await boss() }, 401)
+  const [what, id] = p.split('/'), own = me.role === 'owner', ok = async (x = {}) => { forget(); return json({ ok: 1, ...x }) }
+  // স্টাফ শুধু আগ্রহী মানুষ, দেখা করার সময় ও নিজের ফোনের ঘণ্টা দেখেন
+  const STAFF = { state: 'GET', lead: 'PATCH', logout: 'POST', password: 'POST', push: 'POST', alert: 'GET', file: 'GET' }
+  if (!own && STAFF[what] !== m) return json({ e: 'role' }, 403)
+  if (what === 'logout' && m === 'POST') { await (id === 'all' ? env.DB.prepare('DELETE FROM sessions WHERE uid=?').bind(me.id) : env.DB.prepare('DELETE FROM sessions WHERE t=?').bind(th)).run(); return json({ ok: 1 }, 200, { 'set-cookie': cookie('', 0) }) }
+  if (what === 'password' && m === 'POST') { const b = await body(); if (await limit(env, 'pc:' + me.id, 10, 900)) return json({ e: 'many' }, 429); if (!same(await hash(String(b.old || ''), me.salt), me.h)) return json({ e: 'wrong' }, 403); if (String(b.password || '').length < 8) return json({ e: 'short' }, 400); const salt = rnd(); await env.DB.batch([env.DB.prepare('UPDATE users SET salt=?,h=? WHERE id=?').bind(salt, await hash(b.password, salt), me.id), env.DB.prepare('DELETE FROM sessions WHERE uid=? AND t<>?').bind(me.id, th)]); return json({ ok: 1 }) }
+  if (what === 'alert' && m === 'GET') return json(await get(env, '_alert') || {})
+  if (what === 'push' && m === 'POST') { if (id === 'key') return json({ key: (await vapid(env)).pub }); if (id === 'test') return json({ n: await ring(env, 'VPD ঘণ্টা কাজ করছে', 'নতুন কেউ আগ্রহ জানালে এভাবেই খবর পাবেন।', 'test') }); const b = await body(); if (!HOSTS.test(b.endpoint || '') || b.endpoint.length > 900) return json({ e: 'push' }, 400); await env.DB.prepare('INSERT INTO pushes VALUES(?,?,?) ON CONFLICT(e) DO UPDATE SET uid=excluded.uid').bind(b.endpoint, me.id, now()).run(); return json({ ok: 1 }) }
+  if (what === 'file' && m === 'GET') { const r = /^[a-f0-9]{32}\.(jpg|webp)$/.test(id || '') && await env.MEDIA.getWithMetadata('priv/' + id, 'arrayBuffer'); return r?.value ? new Response(r.value, { headers: { 'content-type': r.metadata?.t || 'image/jpeg', 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff' } }) : json({ e: 'none' }, 404) }
   if (what === 'state' && m === 'GET') {
     const d = await load(env, true), since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
-    const [l, h] = await env.DB.batch([env.DB.prepare('SELECT * FROM leads ORDER BY id DESC LIMIT 1000'), env.DB.prepare('SELECT * FROM hits WHERE day>=? ORDER BY day').bind(since)])
-    return json({ day: d.day, s: d.s, known: AREAS.map(a => [a[1], a[2]]), projects: d.allProjects, guides: d.allGuides, pick: d.pick?.slug, leads: l.results, hits: h.results })
+    const [l, h, r, ps, us, vt, pn] = (await env.DB.batch([env.DB.prepare('SELECT * FROM leads ORDER BY id DESC LIMIT 1000'), env.DB.prepare('SELECT * FROM hits WHERE day>=? ORDER BY day').bind(since), env.DB.prepare('SELECT * FROM recs ORDER BY date DESC,id DESC LIMIT 5000'), env.DB.prepare('SELECT id,at,live,fb,v FROM posts ORDER BY at DESC LIMIT 200'), env.DB.prepare('SELECT id,name,role FROM users ORDER BY id'), env.DB.prepare('SELECT poll,opt,count(*) n FROM votes GROUP BY poll,opt'), env.DB.prepare('SELECT count(*) n FROM pushes WHERE uid=?').bind(me.id)])).map(x => x.results)
+    const base = { me: { name: me.name, role: me.role }, day: d.day, leads: l, hits: h, known: AREAS.map(a => [a[1], a[2]]), phones: pn[0].n }
+    if (!own) return json(base)
+    const fb = await get(env, '_fb')
+    return json({ ...base, s: d.s, projects: d.allProjects, guides: d.allGuides, pick: d.pick?.slug, recs: r.map(x => ({ id: x.id, type: x.type, pid: x.pid, mid: x.mid, date: x.date, live: x.live, ...JSON.parse(x.v) })), posts: ps.map(x => ({ id: x.id, at: x.at, live: x.live, fb: x.fb, ...JSON.parse(x.v) })), users: us, votes: vt, fb: fb && { name: fb.name, at: fb.at }, fbok: await get(env, '_fbok'), bak: await get(env, '_bak'), rec: (await get(env, '_rec') || []).length })
   }
+  if (what === 'codes' && m === 'POST') { const b = await body(); if (await limit(env, 'cd', 6, 900)) return json({ e: 'many' }, 429); if (!same(await hash(String(b.password || ''), me.salt), me.h)) return json({ e: 'wrong' }, 403); return json({ codes: await codes(env) }) }
+  if (what === 'user') {
+    if (m === 'DELETE') { await env.DB.batch([env.DB.prepare("DELETE FROM sessions WHERE uid IN(SELECT id FROM users WHERE id=? AND role='staff')").bind(+id), env.DB.prepare('DELETE FROM pushes WHERE uid=?').bind(+id), env.DB.prepare("DELETE FROM users WHERE id=? AND role='staff'").bind(+id)]); return json({ ok: 1 }) }
+    const b = await body(), name = cut(b.name, 40).toLowerCase(); if (!/^[a-z0-9._-]{3,40}$/.test(name)) return json({ e: 'uname' }, 400); if (String(b.password || '').length < 8) return json({ e: 'short' }, 400)
+    if (await env.DB.prepare('SELECT 1 FROM users WHERE name=?').bind(name).first()) return json({ e: 'taken' }, 409)
+    const salt = rnd(); await env.DB.prepare("INSERT INTO users(name,role,salt,h) VALUES(?,'staff',?,?)").bind(name, salt, await hash(b.password, salt)).run(); return json({ ok: 1 })
+  }
+  if (what === 'fb' && m === 'POST') {
+    if (id === 'off') { await env.DB.prepare("DELETE FROM settings WHERE k IN('_fb','_fbok')").run(); return ok() }
+    if (id === 'now') return ok(await sync(env))
+    const b = await body(); if (!/^\d{6,25}$/.test(b.app || '') || !/^[a-f0-9]{16,64}$/i.test(b.secret || '') || String(b.token || '').length < 40) return json({ e: 'fbform' }, 400)
+    try { const r = await connect(env, b.app, b.secret, String(b.token).trim(), b.page); return r.pages ? json({ pages: r.pages }) : ok({ ...r, ...await sync(env) }) } catch (e) { return json({ e: 'fb', why: String(e.message).slice(0, 220) }, 400) }
+  }
+  if (what === 'post') {
+    if (m === 'DELETE') { await env.DB.prepare('DELETE FROM posts WHERE id=? AND fb=0').bind(id).run(); return ok() }
+    const b = await body(), bn = cut(b.bn, 6000); if (!bn) return json({ e: 'name' }, 400)
+    const img = /^\/media\/[\w.-]+$/.test(b.img || '') ? b.img : '', link = /^https:\/\/[^\s"<>]+$/.test(b.link || '') ? cut(b.link, 300) : '', a = b.titleBn ? plain(bn) : await read(env, bn)
+    const v = { ...a, bn, titleBn: cut(b.titleBn, 140) || a.titleBn, titleEn: cut(b.titleEn, 140) || a.titleEn, en: cut(b.en, 6000) || a.en, tag: ['project', 'land', 'guide', 'offer', 'news', 'question'].includes(b.tag) ? b.tag : a.tag, img, link }
+    if (id) await env.DB.prepare('UPDATE posts SET v=?,live=? WHERE id=?').bind(JSON.stringify(v), b.live ? 1 : 0, id).run(); else await env.DB.prepare("INSERT INTO posts(id,at,live,fb,raw,v) VALUES(?,?,?,0,'',?)").bind('o' + rnd(6), new Date().toISOString(), b.live ? 1 : 0, JSON.stringify(v)).run()
+    return ok()
+  }
+  if (what === 'rec') {
+    if (m === 'DELETE') { await env.DB.batch([env.DB.prepare('DELETE FROM recs WHERE id=?').bind(+id), env.DB.prepare('DELETE FROM votes WHERE poll=?1 OR mid=?1').bind(+id), env.DB.prepare('DELETE FROM mpins WHERE mid=?').bind(+id), env.DB.prepare('DELETE FROM msess WHERE mid=?').bind(+id)]); return ok() }
+    const b = await body(); if (!TYPES[b.type]) return json({ e: 'bad' }, 400); const v = {}; for (const [k, x] of Object.entries(b.v || {}).slice(0, 20)) if (/^[a-zA-Z]{1,14}$/.test(k)) v[k] = cut(x, 1500)
+    if (b.type === 'member') { const ph = phoneOf(v.phone); if (!ph) return json({ e: 'phone' }, 400); v.phone = ph; const t = (await env.DB.prepare("SELECT id,v FROM recs WHERE type='member' AND id<>?").bind(+id || 0).all()).results; if (t.some(r => JSON.parse(r.v).phone === ph)) return json({ e: 'phone2' }, 409) }
+    for (const k of ['amount', 'price']) if (v[k]) { v[k] = bnNum(v[k]).replace(/[^\d.]/g, ''); if (!v[k] || +v[k] > 1e11) return json({ e: 'amount' }, 400) }
+    if (v.img && !/^\/media\/[\w.-]+$/.test(v.img)) v.img = ''
+    const row = [+b.pid || 0, +b.mid || 0, /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : today(), b.live === false || b.live === 0 ? 0 : 1, JSON.stringify(v)]
+    if (id) await env.DB.prepare('UPDATE recs SET pid=?,mid=?,date=?,live=?,v=? WHERE id=? AND type=?').bind(...row, +id, b.type).run()
+    else await env.DB.prepare('INSERT INTO recs(pid,mid,date,live,v,type) VALUES(?,?,?,?,?,?)').bind(...row, b.type).run()
+    return ok()
+  }
+  if (what === 'pin' && m === 'POST') { // মালিকের নতুন পিন: একবারই দেখা যায়
+    if (!await env.DB.prepare("SELECT 1 FROM recs WHERE id=? AND type='member'").bind(+id).first()) return json({ e: 'none' }, 404)
+    const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 9e5 + 1e5), salt = rnd(); await env.DB.batch([env.DB.prepare('INSERT INTO mpins VALUES(?1,?2,?3) ON CONFLICT(mid) DO UPDATE SET salt=?2,h=?3').bind(+id, salt, await hash(pin, salt)), env.DB.prepare('DELETE FROM msess WHERE mid=?').bind(+id)]); return json({ pin })
+  }
+  if (what === 'backup' && m === 'GET') return new Response(JSON.stringify(await backup(env)), { headers: { 'content-type': 'application/json', 'content-disposition': `attachment; filename="vpd-backup-${today()}.json"`, 'cache-control': 'no-store' } })
   if (what === 'settings' && m === 'PUT') {
-    const b = await body(), L = { phone: 11, addressBn: 120, addressEn: 120, facebook: 200, heroBn: 90, heroEn: 90, subBn: 220, subEn: 220, noticeBn: 160, noticeEn: 160, areas: 900, pixel: 20, gsc: 100, bing: 100, play: 200 }, w = []
+    const b = await body(), L = { phone: 11, addressBn: 120, addressEn: 120, facebook: 200, heroBn: 90, heroEn: 90, subBn: 220, subEn: 220, noticeBn: 160, noticeEn: 160, areas: 900, pixel: 20, gsc: 100, bing: 100, play: 200, aboutBn: 1500, aboutEn: 1500, ownerBn: 80, ownerEn: 80, roleBn: 80, roleEn: 80, ownerImg: 80, officeImg: 80, license: 80, hoursBn: 100, hoursEn: 100, map: 200 }, w = []
     for (const k in L) if (k in b) { const v = String(b[k] ?? '').trim().slice(0, L[k])
       if (k === 'phone' && !/^01[3-9]\d{8}$/.test(bnNum(v))) return json({ e: 'phone' }, 400)
       if ((k === 'facebook' || k === 'play') && v && !/^https:\/\/[^\s"<>]+$/.test(v)) return json({ e: k }, 400)
       if (k === 'pixel' && v && !/^\d{8,20}$/.test(v)) return json({ e: 'pixel' }, 400)
       if ((k === 'gsc' || k === 'bing') && v && !/^[\w-]+$/.test(v)) return json({ e: k }, 400)
+      if ((k === 'ownerImg' || k === 'officeImg') && v && !/^\/media\/[\w.-]+$/.test(v)) return json({ e: 'img' }, 400)
       w.push(put(env, k, k === 'phone' ? bnNum(v) : v)) }
-    if ('daily' in b) w.push(put(env, 'daily', !!b.daily))
+    for (const k of ['daily', 'fbAuto', 'visits']) if (k in b) w.push(put(env, k, !!b[k]))
     if (w.length) await env.DB.batch(w); return ok()
   }
   if (what === 'project') {
     if (m === 'DELETE') { await env.DB.prepare('DELETE FROM projects WHERE id=?').bind(+id).run(); return ok() }
     const b = await body(), v = {}; for (const [k, n] of Object.entries({ nameBn: 80, nameEn: 80, areaBn: 60, areaEn: 60, sizeBn: 60, sizeEn: 60, priceBn: 80, priceEn: 80, left: 10, textBn: 600, textEn: 600, img: 80 })) v[k] = cut(b[k], n)
-    if (!v.nameBn) return json({ e: 'name' }, 400); if (v.img && !/^\/media\/[\w.-]+$/.test(v.img)) v.img = ''
+    v.docs = (Array.isArray(b.docs) ? b.docs : []).map(Number).filter(n => n >= 0 && n < DOCS.length); v.docsDate = /^\d{4}-\d\d-\d\d$/.test(b.docsDate) ? b.docsDate : ''; if (!v.nameBn) return json({ e: 'name' }, 400); if (v.img && !/^\/media\/[\w.-]+$/.test(v.img)) v.img = ''
     if (id) await env.DB.prepare('UPDATE projects SET v=?,live=?,sort=? WHERE id=?').bind(JSON.stringify(v), b.live ? 1 : 0, +b.sort || 0, +id).run()
     else await env.DB.prepare('INSERT INTO projects(v,live,sort) VALUES(?,?,?)').bind(JSON.stringify(v), b.live ? 1 : 0, +b.sort || 0).run()
     return ok()
@@ -107,14 +176,10 @@ async function admin(env, q, p, m, u) {
     await env.DB.prepare('INSERT INTO guides VALUES(?1,?2,?3,?4) ON CONFLICT(slug) DO UPDATE SET v=?2,date=?3,hidden=?4').bind(id, JSON.stringify(v), /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : today(), b.hidden ? 1 : 0).run(); return ok()
   }
   if (what === 'lead') {
-    if (m === 'DELETE') await env.DB.prepare('DELETE FROM leads WHERE id=?').bind(+id).run()
-    else { const b = await body(); await env.DB.prepare('UPDATE leads SET status=?,note=? WHERE id=?').bind(['new', 'talk', 'yes', 'no'].includes(b.status) ? b.status : 'new', cut(b.note, 500), +id).run() }
+    if (m === 'DELETE') { const r = await env.DB.prepare('SELECT files FROM leads WHERE id=?').bind(+id).first(); for (const k of (r?.files || '').split(',').filter(Boolean)) await env.MEDIA.delete('priv/' + k); await env.DB.prepare('DELETE FROM leads WHERE id=?').bind(+id).run() }
+    else { const b = await body(); await env.DB.prepare('UPDATE leads SET status=?,note=?,due=? WHERE id=?').bind(['new', 'talk', 'yes', 'no'].includes(b.status) ? b.status : 'new', cut(b.note, 500), /^\d{4}-\d\d-\d\d$/.test(b.due) ? b.due : '', +id).run() }
     return json({ ok: 1 })
   }
-  if (what === 'media' && m === 'POST') {
-    const t = q.headers.get('content-type'), a = await q.arrayBuffer(), x = { 'image/webp': 'webp', 'image/jpeg': 'jpg' }[t]; if (!x || a.byteLength > 3e6) return json({ e: 'img' }, 400)
-    const b = new Uint8Array(a), good = x === 'jpg' ? b[0] === 255 && b[1] === 216 : String.fromCharCode(...b.slice(8, 12)) === 'WEBP'; if (!good) return json({ e: 'img' }, 400)
-    const k = rnd().slice(0, 20) + '.' + x; await env.MEDIA.put(k, a, { metadata: { t } }); return json({ src: '/media/' + k })
-  }
+  if (what === 'media' && m === 'POST') { const i = await image(q, 3e6); if (!i) return json({ e: 'img' }, 400); const k = rnd(10) + '.' + i.x; await env.MEDIA.put(k, i.a, { metadata: { t: i.t } }); return json({ src: '/media/' + k }) }
   return json({ e: 'none' }, 404)
 }

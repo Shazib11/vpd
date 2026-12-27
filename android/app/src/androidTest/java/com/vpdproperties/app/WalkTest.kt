@@ -30,7 +30,10 @@ class WalkTest {
         r.onNodeWithTag("home").performScrollToKey("areas"); shot("06-areas")
         r.onNodeWithTag("home").performScrollToKey("land"); shot("06-land")
         r.onNodeWithTag("home").performScrollToKey("faq"); r.onNodeWithText("ল্যান্ড শেয়ার মানে কী?").performClick(); shot("07-faq")
-        tap("tab1"); Thread.sleep(1500); shot("08-calc")
+        r.onNodeWithTag("home").performScrollToKey("tour"); shot("30-inside"); tap("go-tour"); Thread.sleep(2500); shot("31-tour"); for (i in 1..3) { tap("room$i"); Thread.sleep(2500); shot("32-room$i") }; tap("back")
+        tap("go-paint"); Thread.sleep(3000); r.onNodeWithText("সাদা মার্বেল").performClick(); Thread.sleep(3000); shot("33-paint"); tap("back"); tap("go-around"); Thread.sleep(4000); shot("34-around"); tap("back")
+        for (k in listOf("visit", "ask", "news", "owner")) { r.onNodeWithTag("home").performScrollToKey("more"); r.onNodeWithTag("go-$k").performScrollTo().performClick(); if (k == "ask") r.onNodeWithText("ব্যাংকঋণ পাওয়া যাবে?").performClick(); shot("35-$k"); tap("back") }
+        tap("tab1"); Thread.sleep(1500); shot("08-calc"); r.onNodeWithTag("calc").performScrollToNode(hasTestTag("kisti")); shot("08-kisti")
         r.onNodeWithTag("calc").performScrollToNode(hasTestTag("save")); tap("save"); r.onNodeWithTag("calc").performTouchInput { swipeUp() }; shot("09-saved")
         tap("tab2"); shot("10-guides"); tap("tab3"); tap("doc0"); shot("10-docs")
         tap("tab4"); shot("11-ask"); r.onNodeWithTag("send").performScrollTo().performClick()

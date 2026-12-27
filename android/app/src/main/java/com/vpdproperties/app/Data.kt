@@ -64,7 +64,12 @@ class Guide(o: JSONObject) {
 }
 private val MB = listOf("জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর")
 private val ME = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+class Post(o: JSONObject) { val id: String = o.optString("id"); val title = o.optString("titleBn") to o.optString("titleEn"); val text = o.optString("bn") to o.optString("en"); val img: String = o.optString("img"); val link: String = o.optString("link") }
+class Help(a: JSONArray) { val q = a.getString(0) to a.getString(1); val a = a.getString(2) to a.getString(3); val keys = a.getString(5).split(" ") }
+fun dayText(d: String): String { val p = d.split("-").map { it.toIntOrNull() ?: 1 }; return if (p.size < 3) "" else if (Lang.en) "${p[2]} ${ME[p[1] - 1]} ${p[0]}" else bn("${p[2]} ${MB[p[1] - 1]} ${p[0]}") }
+fun dayName(d: String): String { val p = d.split("-").map { it.toInt() }; val w = java.util.GregorianCalendar(p[0], p[1] - 1, p[2]).get(java.util.Calendar.DAY_OF_WEEK) - 1; return t(listOf("রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি")[w] + " " + bn(p[2]) + " " + MB[p[1] - 1], listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")[w] + " " + p[2] + " " + ME[p[1] - 1].take(3)) }
 class Site(o: JSONObject) {
+    val posts = o.optJSONArray("posts").let { a -> List(a?.length() ?: 0) { Post(a!!.getJSONObject(it)) } }
     val phone: String = o.optString("phone"); val phoneShow get() = bn(phone.take(5) + "-" + phone.drop(5))
     val address = o.getJSONArray("address").pair(); val notice = o.optJSONArray("notice")?.pair() ?: ("" to ""); val facebook: String = o.optString("facebook")
     val areas = o.optJSONArray("areas").pairs()
@@ -88,12 +93,13 @@ class Store(private val c: Context) {
     val stages = text.optJSONArray("stages").both()
     val faq = text.optJSONArray("faq").both()
     val docs = text.optJSONArray("docs").both()
+    val help = text.optJSONArray("help").let { a -> List(a?.length() ?: 0) { Help(a!!.getJSONArray(it)) } }
     val sizes = text.optJSONArray("sizes").pairs(); val katha = text.optJSONArray("katha").pairs(); val roads = text.optJSONArray("roads").pairs()
     init { Lang.en = p.getBoolean("en", false) }
     fun lang(en: Boolean) { Lang.en = en; p.edit().putBoolean("en", en).apply() }
     var site by mutableStateOf(runCatching { Site(JSONObject(p.getString("site2", null)!!)) }.getOrElse { Site(JSONObject(asset("seed.json"))) })
     var notify by mutableStateOf(p.getBoolean("notify", false)); private set
-    fun notify(on: Boolean) { notify = on; p.edit().putBoolean("notify", on).putStringSet("seen", site.projects.map { it.name.first }.toSet()).apply(); Notify.plan(c, on) }
+    fun notify(on: Boolean) { notify = on; p.edit().putBoolean("notify", on).putStringSet("seen", site.projects.map { it.name.first }.toSet()).putString("lastGuide", site.today?.slug).apply(); Notify.plan(c, on) }
 
     var saved by mutableStateOf(runCatching { val a = JSONArray(p.getString("calc", "[]")); List(a.length()) { Calc.of(a.getJSONObject(it)) } }.getOrDefault(emptyList())); private set
     fun saved(l: List<Calc>) { saved = l; p.edit().putString("calc", JSONArray(l.map { it.json() }).toString()).apply() }

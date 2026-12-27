@@ -28,17 +28,18 @@ var c=$('.calc');if(c){var pick=[2,0],I=$$('input[type=range]',c),mk=$('#mk',c);
   var B=$('.flrs',c);if(B.dataset.k!==v.f+'-'+v.u){var was=+(B.dataset.k||'0').split('-')[0];B.dataset.k=v.f+'-'+v.u;B.innerHTML='';for(var a=0;a<v.f;a++){var r=document.createElement('div');r.className='flr'+(was&&a>=was?' new':'');for(var b=0;b<v.u;b++){var x=document.createElement('button');x.type='button';x.dataset.a=a;x.dataset.b=b;x.style.setProperty('--n',a);x.setAttribute('aria-label',T(num(a+2)+' তলা, ফ্ল্যাট '+num(b+1),'Floor '+(a+2)+', flat '+(b+1)));r.appendChild(x)}B.appendChild(r)}}
   $$('button',B).forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.a===pick[0]&&+x.dataset.b===pick[1])});
   $('.cap2',c).textContent=T('মোট '+num(n)+'টি ফ্ল্যাট, '+num(n)+'টি শেয়ার। আপনারটি '+num(pick[0]+2)+' তলায়।',n+' flats, '+n+' shares. Yours is on floor '+(pick[0]+2)+'.');
-  roll(sh);$('#o1').textContent=tk(land/n);$('#o2').textContent=tk(con/n);$('#o3').textContent=T(num(sh/v.s)+' টাকা','Tk '+num(sh/v.s));
+  roll(sh);C.calc={k:v.k,l:v.l,f:v.f,u:v.u,s:v.s,r:v.r,land:land/n,con:con/n,share:sh};dispatchEvent(new Event('vpd:calc'));$('#o1').textContent=tk(land/n);$('#o2').textContent=tk(con/n);$('#o3').textContent=T(num(sh/v.s)+' টাকা','Tk '+num(sh/v.s));
   var m=+en(mk.value).replace(/[^\d.]/g,''),o=$('.mk+p',c);if(m>500){var d=Math.round((1-sh/v.s/m)*100);o.textContent=d>0?T('বাজারদরের চেয়ে '+num(d)+'% কম',d+'% below the market price'):d<0?T('বাজারদরের চেয়ে '+num(-d)+'% বেশি',-d+'% above the market price'):T('বাজারদরের সমান','Same as the market price')}else o.textContent=''};
  I.concat(mk).forEach(function(i){i.addEventListener('input',go)});$('.flrs',c).addEventListener('click',function(e){var b=e.target.closest('button');if(b){pick=[+b.dataset.a,+b.dataset.b];go()}});go()}
 $$('form[data-wa]').forEach(function(F){F.addEventListener('submit',function(e){e.preventDefault();var E=$('.err',F),n=F.elements.name,p=F.elements.phone,ph=en(p.value).replace(/\D/g,'').replace(/^88/,'');
  if(!n.value.trim()){E.textContent=T('আপনার নাম লিখুন।','Please write your name.');n.focus();return}
  if(!/^01[3-9]\d{8}$/.test(ph)){E.textContent=T('মোবাইল নম্বরটি ১১ সংখ্যার হতে হবে, যেমন ০১৭১২৩৪৫৬৭৮।','The mobile number must have 11 digits, such as 01712345678.');p.focus();return}
+ var X=F.more2?F.more2():{};if(X.bad){E.textContent=X.bad;return}
  E.textContent='';var val=function(k){return $$('input[name='+k+']:checked',F).map(function(i){return i.value})},L=[F.dataset.wa,T('নাম: ','Name: ')+n.value.trim(),T('মোবাইল: ','Mobile: ')+ph];
- $$('fieldset',F).forEach(function(s){var v=$$('input:checked',s).map(function(i){return i.value});if(v.length)L.push(s.dataset.n+': '+v.join(', '))});
+ $$('fieldset',F).forEach(function(s){var v=$$('input:checked',s).map(function(i){return i.value});if(v.length)L.push((s.dataset.n||$('legend',s).textContent)+': '+(s.dataset.n?v:$$('input:checked+span',s).map(function(i){return i.textContent})).join(', '))});
  var more=F.elements.more;if(more&&more.value.trim())L.push(more.dataset.n+': '+more.value.trim());
- var body={kind:F.dataset.kind,name:n.value.trim(),phone:ph,area:val('area'),size:val('size')[0],road:val('road')[0],more:more&&more.value,lang:C.lang,src:src||C.p,site:F.elements.site.value};
- try{fetch('/api/lead',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.ok)E.textContent=T('আপনার তথ্য পেয়েছি। আমরা যোগাযোগ করব।','We have your details and will contact you.'),E.className='err okk'}).catch(function(){})}catch(x){}
+ var body={kind:F.dataset.kind,name:n.value.trim(),phone:ph,area:val('area'),size:val('size')[0],road:val('road')[0],more:more&&more.value,lang:C.lang,src:src||C.sub||C.p,site:F.elements.site.value};for(var xk in X)body[xk]=X[xk];
+ try{fetch('/api/lead',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.ok)store('vpd_sent','1'),E.textContent=T('আপনার তথ্য পেয়েছি। আমরা যোগাযোগ করব।','We have your details and will contact you.'),E.className='err okk'}).catch(function(){})}catch(x){}
  track('Lead',{content_name:F.dataset.k});setTimeout(function(){location.href='https://wa.me/88'+C.phone+'?text='+encodeURIComponent(L.join('\n'))},350)})});
 $$('a[href^="tel:"],a[href*="wa.me"]').forEach(function(a){a.addEventListener('click',function(){track('Contact',{content_name:a.href.indexOf('tel:')?'whatsapp':'call'})})});
 // গোনা: শুধু সংখ্যা
