@@ -121,8 +121,8 @@ fun Tour() {
                 } }
         }
         if (veil.value > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil.value }.background(Color(0xFF0B1D28)))
+        if (hint) Text(t("টেনে চারদিকে তাকান। গোল চিহ্নে চাপ দিয়ে পাশের ঘরে যান।", "Drag to look around. Tap a circle to walk to the next room."), Modifier.statusBarsPadding().padding(start = 68.dp, end = 16.dp, top = 8.dp).background(Color(0x990B1D28), Shape).padding(12.dp, 8.dp), color = Color.White, style = MaterialTheme.typography.bodyMedium)
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xE60B1D28)))).padding(Side, 40.dp, Side, 18.dp).navigationBarsPadding()) {
-            if (hint) Text(t("টেনে চারদিকে তাকান। গোল চিহ্নে চাপ দিয়ে পাশের ঘরে যান।", "Drag to look around. Tap a circle to walk to the next room."), Modifier.padding(bottom = 12.dp), color = Color.White)
             for (r in listOf(listOf(0, 1), listOf(2, 3))) Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) { r.forEach { i ->
                 Box(Modifier.weight(1f).clip(Shape).background(if (i == at) Lamp else Color(0xB30B1D28)).border(1.5.dp, if (i == at) Lamp else Color(0x80FFFFFF), Shape).clickable { go(i, null) }.heightIn(min = 48.dp).semantics { selected = i == at }.testTag("room$i"), Alignment.Center) { Text(t(ROOMS[i].b, ROOMS[i].e), color = if (i == at) LampInk else Color.White, style = MaterialTheme.typography.titleSmall) }
             } }
