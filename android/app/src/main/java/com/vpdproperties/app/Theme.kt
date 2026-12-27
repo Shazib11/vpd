@@ -45,8 +45,8 @@ private fun t(size: Int, line: Int, w: FontWeight = FontWeight.Normal, f: FontFa
 private val Type = Typography(
     displayMedium = t(42, 54, f = Serif), displaySmall = t(36, 48, f = Serif), headlineMedium = t(30, 42, f = Serif), headlineSmall = t(25, 36, f = Serif),
     titleLarge = t(22, 32, f = Serif), titleMedium = t(18, 26, FontWeight.SemiBold), titleSmall = t(16, 24, FontWeight.SemiBold),
-    bodyLarge = t(18, 29), bodyMedium = t(16, 26), bodySmall = t(14, 22),
-    labelLarge = t(17, 24, FontWeight.SemiBold), labelMedium = t(14, 20, FontWeight.SemiBold), labelSmall = t(13, 18, FontWeight.SemiBold),
+    bodyLarge = t(18, 29), bodyMedium = t(16, 26), bodySmall = t(15, 24),
+    labelLarge = t(17, 24, FontWeight.SemiBold), labelMedium = t(14, 20, FontWeight.SemiBold), labelSmall = t(14, 20, FontWeight.SemiBold),
 )
 
 @Composable

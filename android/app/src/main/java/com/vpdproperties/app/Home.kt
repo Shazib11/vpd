@@ -80,7 +80,7 @@ private fun Status(s: Store) {
     Column(Modifier.padding(horizontal = Side, vertical = 44.dp)) {
         if (s.site.projects.isEmpty()) {
             Text("প্রথম প্রজেক্টের জন্য আমরা এখন জমি খুঁজছি", style = MaterialTheme.typography.headlineMedium)
-            Text("VPD নতুন, এখনো কোনো ভবন শুরু হয়নি। এখন আগ্রহ জানালে জমি ঠিক হওয়ার পর আগে জানতে পারবেন।", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyLarge)
+            Text("VPD নতুন, এখনো কোনো ভবন শুরু হয়নি। এখন আগ্রহ জানালে জমি ঠিক হলেই আপনাকে জানাব।", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyLarge)
         } else {
             Text("এখন যে প্রজেক্টে শেয়ার আছে", style = MaterialTheme.typography.headlineMedium)
             s.site.projects.forEach { p ->
