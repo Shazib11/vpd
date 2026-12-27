@@ -1,10 +1,9 @@
 # VPD Properties & Development
 
-- **ওয়েবসাইট:** `node build.mjs` চালালে `dist/` তৈরি হয়। Cloudflare Pages: Build command `npm run build`, Output `dist`।
-  - `/` মূল পাতা, `/share/` ফেসবুক বুস্টের পাতা, `/jomi/` জমির মালিকদের পাতা (আলাদা বুস্টেও দেওয়া যায়), `/privacy/`।
-- **ঠিকানা:** https://vpdproperties.pages.dev (Cloudflare Pages প্রজেক্ট `vpdproperties`)।
-- **তথ্য বদলানো:** `content/site.json` (নম্বর, ঠিকানা, এলাকা, `pixel`, `play`, `site`)। লেখা `content/text.json`।
-  - নতুন প্রজেক্ট: `projects`-এ `{"name":"","area":"","size":"","left":"","price":"","img":""}`। ওয়েবসাইট ও অ্যাপ দুটোতেই চলে আসে, অ্যাপ আপডেট লাগে না। মিথ্যা বা অনিশ্চিত তথ্য নয়।
-  - `pixel`-এ Meta Pixel ID বসালে PageView, Lead (ফর্ম) ও Contact (কল/WhatsApp) মাপা শুরু হয়।
+- **ওয়েবসাইট:** https://vpdproperties.pages.dev (Cloudflare Pages `vpdproperties`)। `npm run build` স্থির ফাইল বানায়, পাতাগুলো `functions/` থেকে তৈরি হয় (`src/lib/render.js`)। বাংলা `/`, ইংরেজি `/en/`। লেখা `src/lib/text.js`, নকশা `src/style.css`, অ্যানিমেশন `src/app.js`।
+- **ডেটা:** D1 `vpd` (বাঁধা নাম `DB`, ছক `schema.sql`), ছবি KV `vpd-media` (`MEDIA`), প্রথম সেটআপের কোড গোপন ভেরিয়েবল `SETUP`। ডেটাবেস না চললেও সাইট কোডের লেখা দিয়ে চলে।
+- **অ্যাডমিন:** `/admin/`। আগ্রহী মানুষ, প্রজেক্ট, লেখা, নম্বর, ঘোষণা, Pixel সব এখান থেকে। পাসওয়ার্ড ভুলে গেলে D1-এ `settings` থেকে `_pw` মুছে নতুন `SETUP` কোড দিতে হয়।
+- **প্রতিদিনের লেখা:** `content/guides.json`-এর ক্রম ধরে প্রথম ৫টি শুরুতে, তারপর তারিখ অনুযায়ী দিনে একটি নিজে প্রকাশ হয়। কোনো ক্রন বা মানুষ লাগে না। নতুন লেখা শেষে যোগ করুন, মাঝখানে নয়।
+- **সত্যি তথ্য:** VPD-এর এখনো কোনো প্রজেক্ট নেই। প্রমাণ ছাড়া সাশ্রয়ের শতাংশ, ছাপানো রিভিউ বা প্রজেক্ট লিখবেন না। ছবিতে "কাল্পনিক নকশা" লেখা থাকবে।
 - **অ্যাপ:** `android/`, Kotlin ও Jetpack Compose, ওয়েব ভিউ নেই। push করলে GitHub Actions বানায়, দুটি ফোনে পরীক্ষা করে ও ছবি তোলে। নতুন ভার্সনে `versionCode` বাড়াতে হবে। হিসাবের সূত্র `Data.kt` ও `src/app.js`-এ একই থাকতে হবে।
 - **ছবি:** `tools/scene.py` দিয়ে আঁকা (Blender, `pip install bpy`), তারপর `tools/images.py`। চাবি (`*.jks`) কখনো এখানে নয়।

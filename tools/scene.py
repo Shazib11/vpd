@@ -20,7 +20,7 @@ def mat(n,c,rough=.6,metal=0,em=None,es=0,bump=0,bs=30,var=0,vs=3):
         r.color_ramp.elements[0].color=(*[x*(1-var) for x in c],1); r.color_ramp.elements[1].color=(*[min(1,x*(1+var)) for x in c],1)
         nt.links.new(g.outputs['Position'],t.inputs['Vector']); nt.links.new(t.outputs[0],r.inputs[0]); nt.links.new(r.outputs[0],b.inputs['Base Color'])
     return m
-OFF=len(a)>6; NIGHT=STAGE==4 and not OFF
+OFF=len(a)>6 and a[6]=='off'; NIGHT=STAGE==4 and not OFF
 M=dict(
  white=mat('white',(.78,.77,.73),.55,bump=.08,bs=40,var=.05,vs=.6),
  stone=mat('stone',(.20,.21,.20),.5,bump=.2,bs=14,var=.25,vs=1.4),
@@ -297,4 +297,11 @@ if VIEW in('wide','tall'): # keep verticals upright
 S.render.resolution_x=W; S.render.resolution_y=H; S.render.resolution_percentage=100
 C=S.cycles; C.samples=SPP; C.use_denoising=True; C.use_adaptive_sampling=True; C.adaptive_threshold=.03; C.max_bounces=6; C.transparent_max_bounces=12; C.sample_clamp_indirect=6; C.caustics_reflective=False; C.caustics_refractive=False
 S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure={1:.0,2:-.1,3:.0,4:.75}[STAGE]
+
+MODE=a[6] if len(a)>6 else ''
+if MODE=='mask': S.render.film_transparent=True; C.samples=24; C.use_denoising=False; C.max_bounces=2; S.render.image_settings.color_mode='RGBA'
+if MODE=='sky':
+    for o in list(S.objects):
+        if o.type=='MESH': bpy.data.objects.remove(o)
+    C.samples=4
 S.render.image_settings.file_format='PNG'; S.render.filepath=OUT; bpy.ops.render.render(write_still=True)

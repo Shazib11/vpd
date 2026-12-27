@@ -1,0 +1,1133 @@
+[
+{
+"slug": "land-share-ki",
+"bn": {
+"t": "ল্যান্ড শেয়ারে ফ্ল্যাট: শুরু থেকে শেষ পর্যন্ত কীভাবে হয়",
+"d": "কয়েকজন মিলে জমি কিনে ফ্ল্যাট বানানোর পুরো পথ, ধাপে ধাপে সহজ ভাষায়।",
+"s": [
+[
+"দল আর জমি",
+"প্রথমে কয়েকজন আগ্রহী মানুষ এক হন, তারপর সবার পছন্দ ও সামর্থ্য মিলিয়ে জমি খোঁজা হয়। জমি পছন্দ হলে আগে কাগজ যাচাই, পরে বায়না। কাগজ দেখার আগে টাকা দেওয়ার তাড়া থাকলে সেখানেই থামুন।"
+],
+[
+"চুক্তি আর নকশা",
+"কার কত অংশ, কোন তলার কোন ফ্ল্যাট, কে কখন কত টাকা দেবেন, দেরি হলে কী হবে, সব লিখিত চুক্তিতে থাকা দরকার। এরপর স্থপতি ও প্রকৌশলী নকশা করেন এবং রাজউকের অনুমোদন নেওয়া হয়।"
+],
+[
+"নির্মাণ আর ফ্ল্যাট বুঝে নেওয়া",
+"কাজ এগোনোর সঙ্গে সঙ্গে কিস্তি দেওয়া হয়। খরচের হিসাব সব মালিকের দেখার সুযোগ থাকা উচিত। কাজ শেষে চুক্তি অনুযায়ী যার যার ফ্ল্যাট বুঝে নেওয়া হয় এবং মালিকানার কাগজ ঠিক করা হয়।"
+]
+]
+},
+"en": {
+"t": "How a land-share flat works, from first meeting to handover",
+"d": "The full path of buying land together and building your own flats, step by step.",
+"s": [
+[
+"The group and the land",
+"A few interested people come together, then look for land that suits everyone's budget. Once a plot is chosen, the papers are checked first and the advance is paid later. If someone rushes you to pay before you see the papers, stop there."
+],
+[
+"The agreement and the design",
+"Who owns what share, which flat is whose, who pays how much and when, and what happens if someone is late should all be in a written agreement. An architect and an engineer then prepare the design for RAJUK approval."
+],
+[
+"Construction and handover",
+"Instalments follow the progress of the work, and every owner should be able to see the accounts. When the building is finished, each owner takes over the flat named in the agreement and completes the ownership papers."
+]
+]
+}
+},
+{
+"slug": "bayna-korar-age",
+"bn": {
+"t": "বায়না করার আগে যে ৫টি বিষয় মিলিয়ে নেবেন",
+"d": "জমির বায়নার টাকা দেওয়ার আগে ছোট একটি তালিকা, যা বড় ঝামেলা এড়াতে সাহায্য করে।",
+"s": [
+[
+"মালিক কে, দখলে কে",
+"দলিল, খতিয়ান ও নামজারিতে একই মালিকের নাম আছে কি না দেখুন। তারপর জমিতে গিয়ে আশপাশের মানুষের কাছে জানুন এখন দখলে কে আছেন। কাগজের মালিক আর দখলদার আলাদা হলে কারণ না জেনে এগোবেন না।"
+],
+[
+"দায় বা মামলা আছে কি না",
+"জমি ব্যাংকে বন্ধক আছে কি না, আগে কারও কাছে বিক্রি বা বায়না হয়েছে কি না, সাবরেজিস্ট্রি অফিসে তল্লাশি দিয়ে জানা যায়। মামলা আছে কি না, উকিলের মাধ্যমে খোঁজ নিন।"
+],
+[
+"বায়না লিখিত করুন",
+"কত টাকা দেওয়া হলো, বাকি টাকা কবে, কত দিনের মধ্যে রেজিস্ট্রি, কোনো পক্ষ সরে গেলে কী হবে, সব লিখে নিন। বায়নাপত্র রেজিস্ট্রি করলে আইনি সুরক্ষা বাড়ে। টাকা ব্যাংকের মাধ্যমে দিলে প্রমাণ থাকে।"
+]
+]
+},
+"en": {
+"t": "Five things to check before you pay an advance on land",
+"d": "A short checklist that prevents the biggest problems before any money changes hands.",
+"s": [
+[
+"Who owns it and who holds it",
+"See that the deed, khatian and mutation all carry the same owner's name. Then visit the plot and ask neighbours who occupies it now. If the paper owner and the occupier differ, do not go further until you know why."
+],
+[
+"Loans, earlier sales and court cases",
+"A search at the sub-registry office can show whether the land is mortgaged or already sold or promised to someone. Ask a lawyer to find out whether any case is pending over it."
+],
+[
+"Put the advance in writing",
+"Record how much was paid, when the rest is due, the date by which the deed will be registered and what happens if either side withdraws. Registering the agreement adds legal protection, and paying through a bank leaves proof."
+]
+]
+}
+},
+{
+"slug": "khatian-cs-sa-rs",
+"bn": {
+"t": "সিএস, এসএ, আরএস আর সিটি জরিপ: কোন খতিয়ানে কী দেখবেন",
+"d": "জমির চার ধরনের খতিয়ানের মানে আর মিলিয়ে দেখার সহজ নিয়ম।",
+"s": [
+[
+"খতিয়ান আসলে কী",
+"খতিয়ান হলো জরিপের সময় তৈরি সরকারি রেকর্ড। এতে মালিকের নাম, মৌজা, দাগ নম্বর, জমির পরিমাণ ও অংশ লেখা থাকে। বিভিন্ন সময়ে আলাদা জরিপ হয়েছে বলে একই জমির কয়েকটি খতিয়ান থাকে।"
+],
+[
+"কোনটি কবেকার",
+"সিএস সবচেয়ে পুরোনো জরিপ, এসএ হয় জমিদারি বিলুপ্তির পর, আরএস তার পরের সংশোধিত জরিপ। ঢাকায় এরপর সিটি জরিপ হয়েছে। প্রতিটি জরিপে দাগ নম্বর বদলে যেতে পারে, তাই নকশার সঙ্গে মিলিয়ে দেখুন।"
+],
+[
+"কীভাবে মেলাবেন",
+"সবচেয়ে পুরোনো খতিয়ান থেকে শুরু করে আজকের মালিক পর্যন্ত একটি ধারাবাহিক তালিকা বানান। মাঝখানে কোনো মালিক বাদ পড়লে বা জমির পরিমাণ হঠাৎ বদলালে তার দলিল দেখতে চান।"
+]
+]
+},
+"en": {
+"t": "CS, SA, RS and City survey: what to look for in each khatian",
+"d": "What the four land records mean and a simple way to compare them.",
+"s": [
+[
+"What a khatian is",
+"A khatian is the government record made during a land survey. It lists the owner, mouza, plot number, area and share. Because surveys were done at different times, one piece of land has several khatians."
+],
+[
+"Which one came when",
+"CS is the oldest survey, SA followed the end of the zamindari system, and RS is the later revision. Dhaka also has the City survey. Plot numbers can change between surveys, so check them against the maps."
+],
+[
+"How to compare them",
+"Start from the oldest khatian and write down each owner until today's seller. If an owner is missing or the area suddenly changes, ask to see the deed that explains it."
+]
+]
+}
+},
+{
+"slug": "flat-na-land-share",
+"bn": {
+"t": "তৈরি ফ্ল্যাট কিনবেন, নাকি শেয়ারে বানাবেন?",
+"d": "দুই পথের সুবিধা ও ঝুঁকি পাশাপাশি, যাতে নিজের অবস্থা বুঝে সিদ্ধান্ত নিতে পারেন।",
+"s": [
+[
+"তৈরি ফ্ল্যাটের সুবিধা",
+"চোখে দেখে কেনা যায়, দ্রুত ওঠা যায়, ব্যাংকঋণের পথও তুলনামূলক সহজ। তবে দামের মধ্যে ডেভেলপারের লাভ ও বিক্রির খরচ থাকে, আর নকশা বা নির্মাণের মান বদলানোর সুযোগ থাকে না।"
+],
+[
+"শেয়ারের সুবিধা",
+"জমি ও নির্মাণের আসল খরচে ফ্ল্যাট হয়, জমিতে নিজের মালিকানা থাকে, মালামাল ও নকশায় মত দেওয়া যায়। যাঁদের একসঙ্গে পুরো টাকা নেই, তাঁরা কাজের ধাপ অনুযায়ী টাকা দিতে পারেন।"
+],
+[
+"শেয়ারের ঝুঁকি",
+"সময় বেশি লাগে, কেউ কিস্তি না দিলে কাজ আটকে যেতে পারে, খরচ বাড়তে পারে। তাই দলের সবাইকে চেনা, লিখিত চুক্তি আর আলাদা ব্যাংক হিসাব খুব জরুরি। তাড়া থাকলে তৈরি ফ্ল্যাটই ভালো।"
+]
+]
+},
+"en": {
+"t": "Buy a ready flat or build by land share?",
+"d": "The benefits and risks of both, side by side, so you can decide for your own situation.",
+"s": [
+[
+"Why people buy ready flats",
+"You see what you are buying, you can move in soon, and a bank loan is usually simpler. But the price includes the developer's profit and selling costs, and you cannot change the design or build quality."
+],
+[
+"Why people build together",
+"You pay the actual cost of land and construction, own a share of the land, and have a say in materials and design. Those without the full amount at once can pay as the work moves forward."
+],
+[
+"The risks of building together",
+"It takes longer, work can stall if someone stops paying, and costs can rise. Knowing your partners, a written agreement and a separate bank account matter a lot. If you need a home quickly, a ready flat suits you better."
+]
+]
+}
+},
+{
+"slug": "rasta-koto-chowra",
+"bn": {
+"t": "জমির সামনের রাস্তা কেন এত গুরুত্বপূর্ণ",
+"d": "রাস্তা কত চওড়া, তার ওপর ভবনের আকার, দাম ও বসবাসের সুবিধা নির্ভর করে।",
+"s": [
+[
+"কত বড় ভবন করা যাবে",
+"রাজউকের নিয়মে প্লটের মাপ আর সামনের রাস্তার প্রস্থ মিলিয়ে ঠিক হয় মোট কতটা মেঝে বানানো যাবে। একই মাপের দুই জমিতে রাস্তার কারণে ফ্ল্যাটের সংখ্যা আলাদা হতে পারে।"
+],
+[
+"রাস্তার জন্য জমি ছাড়তে হতে পারে",
+"সরকারি পরিকল্পনায় রাস্তা চওড়া করার কথা থাকলে নকশা অনুমোদনের সময় সামনের কিছু জমি ছাড়তে হতে পারে। তাই দলিলের মাপ নয়, ছাড়ার পর কতটা থাকবে সেই হিসাব করুন।"
+],
+[
+"নিজে গিয়ে মাপুন",
+"কাগজে লেখা প্রস্থ আর বাস্তবের রাস্তা এক নাও হতে পারে। ফিতা দিয়ে কয়েক জায়গায় মাপুন। অ্যাম্বুলেন্স বা ফায়ার সার্ভিসের গাড়ি ঢুকবে কি না, বর্ষায় পানি জমে কি না, সেটাও দেখুন।"
+]
+]
+},
+"en": {
+"t": "Why the road in front of a plot matters so much",
+"d": "Road width affects how much you can build, what it is worth and how easy it is to live there.",
+"s": [
+[
+"How large the building can be",
+"Under RAJUK rules, the plot size and the width of the road together decide how much floor area is allowed. Two plots of the same size can hold a different number of flats because of the road."
+],
+[
+"You may have to give up some land",
+"If the official plan widens the road, part of the frontage may have to be left out when the design is approved. Calculate with the land that will remain, not the area written in the deed."
+],
+[
+"Measure it yourself",
+"The width on paper and the real road may not match. Measure at several points with a tape. Check whether an ambulance or fire truck can get in, and whether water collects there in the rainy season."
+]
+]
+}
+},
+{
+"slug": "namjari-keno",
+"bn": {
+"t": "জমি কেনার পর নামজারি কেন দেরি করবেন না",
+"d": "রেজিস্ট্রির পরের জরুরি ধাপ, আর আবেদনের সাধারণ নিয়ম।",
+"s": [
+[
+"নামজারি কী",
+"জমির মালিকানা বদলালে সরকারি রেকর্ডে পুরোনো মালিকের জায়গায় নতুন মালিকের নাম তোলাকে নামজারি বা মিউটেশন বলে। রেজিস্ট্রি হলেই এটি নিজে থেকে হয়ে যায় ধরে নেবেন না, অবস্থা যাচাই করুন।"
+],
+[
+"না করলে কী সমস্যা",
+"নিজের নামে ভূমি উন্নয়ন কর দেওয়া, নকশার অনুমোদন, ঋণ নেওয়া বা পরে বিক্রি করতে গেলে আটকে যেতে পারেন। আগের মালিকের নামে রেকর্ড থেকে গেলে প্রতারণার সুযোগও থাকে।"
+],
+[
+"কীভাবে করবেন",
+"ভূমি মন্ত্রণালয়ের ওয়েবসাইট land.gov.bd থেকে অনলাইনে আবেদন করা যায়। দলিল, আগের খতিয়ান, খাজনার দাখিলা ও পরিচয়পত্র হাতে রাখুন। ফি ও সময়সীমা বদলাতে পারে, তাই আবেদনের সময় ওয়েবসাইটে দেখে নিন।"
+]
+]
+},
+"en": {
+"t": "Why you should not delay mutation after buying land",
+"d": "The important step after registration and how applying generally works.",
+"s": [
+[
+"What mutation is",
+"Mutation, or namjari, puts the new owner's name in the government record in place of the old one. Do not assume it happens by itself once the deed is registered. Check its status."
+],
+[
+"What goes wrong without it",
+"You may be stuck when paying land tax in your own name, getting a design approved, taking a loan or selling later. A record still in the old owner's name also leaves room for fraud."
+],
+[
+"How to apply",
+"You can apply online through the land ministry's website, land.gov.bd. Keep the deed, earlier khatian, tax receipt and ID ready. Fees and time limits can change, so check the website when you apply."
+]
+]
+}
+},
+{
+"slug": "khajna-dakhila",
+"bn": {
+"t": "খাজনার দাখিলা: ছোট কাগজ, বড় প্রমাণ",
+"d": "ভূমি উন্নয়ন করের রসিদে কী দেখবেন আর কেন হালনাগাদ থাকা দরকার।",
+"s": [
+[
+"দাখিলা কী বলে",
+"ভূমি উন্নয়ন কর দেওয়ার রসিদই দাখিলা। এটি একা মালিকানা প্রমাণ করে না, তবে সরকারি হিসাবে জমিটি কার নামে চলছে তার একটি ভালো ইঙ্গিত দেয়।"
+],
+[
+"কী কী মেলাবেন",
+"নাম, মৌজা, খতিয়ান, দাগ ও জমির পরিমাণ অন্য কাগজের সঙ্গে মেলে কি না দেখুন। কোন বছর পর্যন্ত কর দেওয়া আছে সেটিও দেখুন। কয়েক বছরের বকেয়া থাকলে কে শোধ করবেন, আগেই ঠিক করুন।"
+],
+[
+"অনলাইনে যাচাই",
+"এখন ভূমি উন্নয়ন কর অনলাইনে দেওয়া যায় এবং অনলাইন দাখিলায় যাচাইয়ের কোড থাকে। বিক্রেতার দেওয়া কাগজের কোড স্ক্যান করে সরকারি সাইটের তথ্যের সঙ্গে মিলিয়ে নিন।"
+]
+]
+},
+"en": {
+"t": "The land tax receipt: a small paper that says a lot",
+"d": "What to read on a dakhila and why it should be up to date.",
+"s": [
+[
+"What it tells you",
+"A dakhila is the receipt for land development tax. On its own it does not prove ownership, but it is a good sign of whose name the land is under in the government's books."
+],
+[
+"What to compare",
+"See that the name, mouza, khatian, plot and area match the other papers. Check the last year paid. If several years are due, agree beforehand on who will clear them."
+],
+[
+"Checking it online",
+"Land tax can now be paid online, and online receipts carry a verification code. Scan the code on the paper you were given and compare it with the information on the government site."
+]
+]
+}
+},
+{
+"slug": "warish-jomi",
+"bn": {
+"t": "ওয়ারিশি জমি কেনার সময় বাড়তি সতর্কতা",
+"d": "উত্তরাধিকার সূত্রে পাওয়া জমিতে কেন ঝামেলা বেশি হয়, আর কীভাবে এড়াবেন।",
+"s": [
+[
+"সব ওয়ারিশের নাম জানুন",
+"মালিক মারা গেলে জমি আইন অনুযায়ী ওয়ারিশদের মধ্যে ভাগ হয়। স্থানীয় কর্তৃপক্ষের দেওয়া ওয়ারিশ সনদে সবার নাম আছে কি না দেখুন। বোন বা বিদেশে থাকা ভাইয়ের নাম বাদ পড়ার ঘটনা বেশি ঘটে।"
+],
+[
+"কে কতটুকু বিক্রি করতে পারেন",
+"একজন ওয়ারিশ শুধু নিজের অংশ বিক্রি করতে পারেন, পুরো জমি নয়। বণ্টননামা থাকলে কোন অংশ কার, তা পরিষ্কার হয়। না থাকলে সবার সই নিয়ে এগোনো নিরাপদ।"
+],
+[
+"নাবালক বা প্রবাসী ওয়ারিশ",
+"নাবালকের অংশ বিক্রি করতে আদালতের অনুমতি লাগতে পারে। বিদেশে থাকা কারও পক্ষে কেউ সই করলে আমমোক্তারনামা যাচাই করুন। এই জায়গায় উকিলের পরামর্শ ছাড়া এগোবেন না।"
+]
+]
+},
+"en": {
+"t": "Extra care when buying inherited land",
+"d": "Why inherited land causes more disputes and how to avoid them.",
+"s": [
+[
+"Know every heir",
+"When an owner dies, the land is divided among the heirs by law. Check that the succession certificate from the local authority names everyone. Sisters and brothers living abroad are the ones most often left out."
+],
+[
+"Who can sell how much",
+"An heir can sell only their own share, not the whole plot. A partition deed makes clear which part belongs to whom. Without one, it is safer to have every heir sign."
+],
+[
+"Minors and heirs abroad",
+"Selling a minor's share may need permission from the court. If someone signs for a person living abroad, verify the power of attorney. Do not go ahead here without a lawyer."
+]
+]
+}
+},
+{
+"slug": "chukti-te-ki-thakbe",
+"bn": {
+"t": "শেয়ার মালিকদের চুক্তিতে যা যা থাকা দরকার",
+"d": "মুখের কথায় নয়, কাগজে। বন্ধু বা আত্মীয় হলেও।",
+"s": [
+[
+"টাকা ও মালিকানা",
+"কার কত অংশ, কোন ফ্ল্যাট কার, পার্কিং ও ছাদের অধিকার, মোট আনুমানিক খরচ আর কিস্তির তারিখ লিখুন। জমির দলিলে প্রত্যেকের অংশ আর চুক্তির অংশ যেন একই হয়।"
+],
+[
+"সমস্যা হলে কী হবে",
+"কেউ সময়মতো টাকা না দিলে কত দিন সময় পাবেন, এরপর কী হবে, কেউ বেরিয়ে যেতে চাইলে শেয়ার কে কিনবেন, খরচ বেড়ে গেলে কীভাবে ভাগ হবে, আগেই ঠিক করুন।"
+],
+[
+"কে কাজ চালাবেন",
+"সিদ্ধান্ত কত জনের মতে হবে, কেনাকাটার দায়িত্ব কার, হিসাব কে রাখবেন আর কত দিন পর পর সবাইকে দেখাবেন, লিখে রাখুন। চুক্তিটি একজন উকিলকে দিয়ে দেখিয়ে সবাই এক কপি করে রাখুন।"
+]
+]
+},
+"en": {
+"t": "What a land-share agreement should cover",
+"d": "On paper, not by word of mouth, even among friends and family.",
+"s": [
+[
+"Money and ownership",
+"Write down each share, which flat is whose, rights to parking and the roof, the estimated total cost and the instalment dates. The share in the land deed and in the agreement should be the same."
+],
+[
+"What happens when things go wrong",
+"Decide in advance how long a late payer has, what follows after that, who buys the share if someone wants to leave, and how extra cost will be divided."
+],
+[
+"Who runs the work",
+"Note how many votes a decision needs, who does the buying, who keeps the accounts and how often everyone sees them. Have a lawyer read it and give every owner a copy."
+]
+]
+}
+},
+{
+"slug": "alada-bank-account",
+"bn": {
+"t": "প্রজেক্টের জন্য আলাদা ব্যাংক হিসাব কেন লাগবে",
+"d": "এক সিদ্ধান্তে হিসাবের অর্ধেক ঝামেলা কমে।",
+"s": [
+[
+"টাকা মিশে গেলে",
+"কারও ব্যক্তিগত হিসাবে সবার টাকা থাকলে কোন খরচ প্রজেক্টের আর কোনটি নিজের, পরে বলা কঠিন হয়। সেই মানুষ অসুস্থ হলে বা মারা গেলে টাকা আটকে যেতে পারে।"
+],
+[
+"যৌথ সই রাখুন",
+"প্রজেক্টের নামে হিসাব খুলে অন্তত দুজনের যৌথ সইয়ে টাকা তোলার নিয়ম রাখুন। বড় খরচ চেক বা ব্যাংক ট্রান্সফারে দিন, যাতে প্রতিটি লেনদেনের প্রমাণ থাকে।"
+],
+[
+"মাসে একবার হিসাব",
+"মাস শেষে ব্যাংকের বিবরণী, ভাউচার আর বাকি কাজের তালিকা সবাইকে পাঠান। হিসাব খোলা থাকলে সন্দেহ জমে না, কিস্তিও সময়মতো আসে।"
+]
+]
+},
+"en": {
+"t": "Why the project needs its own bank account",
+"d": "One decision that removes half of the arguments about money.",
+"s": [
+[
+"When money gets mixed",
+"If everyone's money sits in one person's private account, it becomes hard to say later which cost was whose. If that person falls ill or dies, the money can be stuck."
+],
+[
+"Use joint signatures",
+"Open an account for the project and require at least two signatures for withdrawals. Pay large costs by cheque or bank transfer so that every payment leaves a record."
+],
+[
+"Share the accounts monthly",
+"At the end of each month, send everyone the bank statement, vouchers and the list of remaining work. Open accounts prevent suspicion and help instalments arrive on time."
+]
+]
+}
+},
+{
+"slug": "mati-porikkha",
+"bn": {
+"t": "মাটি পরীক্ষা বাদ দিলে কী হতে পারে",
+"d": "ভবনের নিচের মাটি না জেনে ভিতের নকশা করা যায় না।",
+"s": [
+[
+"কেন করা হয়",
+"মাটির কোন স্তর কতটা ভার নিতে পারে, পানির স্তর কোথায়, নরম মাটি কত গভীর, পরীক্ষায় জানা যায়। এই তথ্য দেখেই প্রকৌশলী ঠিক করেন পাইল লাগবে কি না, লাগলে কত গভীর।"
+],
+[
+"ভরাট জমিতে বেশি জরুরি",
+"ঢাকার পূর্ব দিকের অনেক জায়গা একসময় নিচু জমি বা জলাভূমি ছিল, পরে ভরাট হয়েছে। এমন জমিতে ভিতের খরচ বেশি হতে পারে। জমির দাম কম হলেও মোট খরচ বেড়ে যেতে পারে।"
+],
+[
+"কখন করাবেন",
+"সম্ভব হলে জমি চূড়ান্ত করার আগেই মালিকের অনুমতি নিয়ে করান। অভিজ্ঞ প্রতিষ্ঠান দিয়ে একাধিক জায়গায় বোরিং করান এবং প্রতিবেদনটি নিজের কাঠামো প্রকৌশলীকে দেখান।"
+]
+]
+},
+"en": {
+"t": "What can happen if you skip the soil test",
+"d": "A foundation cannot be designed without knowing the ground below it.",
+"s": [
+[
+"Why it is done",
+"The test shows how much load each layer can carry, where the water level is and how deep the soft soil goes. The engineer uses it to decide whether piles are needed and how deep."
+],
+[
+"More important on filled land",
+"Many places in eastern Dhaka were low land or wetland that was later filled. Foundations there can cost more, so cheap land may still lead to a higher total cost."
+],
+[
+"When to do it",
+"If possible, do it with the owner's permission before you finalise the land. Use an experienced firm, bore at several points and show the report to your own structural engineer."
+]
+]
+}
+},
+{
+"slug": "rajuk-onumodon",
+"bn": {
+"t": "রাজউকের অনুমোদন: জমি কেনার আগে কী জানবেন",
+"d": "ভূমি ব্যবহার ছাড়পত্র আর নকশা অনুমোদনের সহজ ধারণা।",
+"s": [
+[
+"দুই ধাপের অনুমোদন",
+"রাজউক এলাকায় ভবন করতে সাধারণত আগে ভূমি ব্যবহারের ছাড়পত্র, পরে নির্মাণের অনুমোদন লাগে। প্রথমটিতে জানা যায় ওই জমিতে আবাসিক ভবন করা যাবে কি না।"
+],
+[
+"নিয়ম বদলায়",
+"ঢাকার বিশদ অঞ্চল পরিকল্পনা (ড্যাপ) ও নির্মাণ বিধিমালা কয়েকবার সংশোধন হয়েছে। তাই পুরোনো কথা বা পাশের ভবন দেখে কত তলা করা যাবে ধরে নেবেন না। বর্তমান নিয়ম রাজউক বা নিবন্ধিত স্থপতির কাছ থেকে জানুন।"
+],
+[
+"কেনার আগে যা করবেন",
+"জমির দাগ নম্বর নিয়ে পরিকল্পনার মানচিত্রে দেখুন জায়গাটি আবাসিক কি না, রাস্তা বা জলাধারের জন্য চিহ্নিত কি না। একজন স্থপতিকে দিয়ে আগেই ধারণা নিন কতগুলো ফ্ল্যাট সম্ভব।"
+]
+]
+},
+"en": {
+"t": "RAJUK approval: what to know before you buy land",
+"d": "A simple picture of land-use clearance and design approval.",
+"s": [
+[
+"Two approvals",
+"In the RAJUK area, a building usually needs land-use clearance first and construction approval after that. The first one tells you whether a residential building is allowed on the plot."
+],
+[
+"The rules change",
+"Dhaka's Detailed Area Plan (DAP) and the building rules have been revised more than once. Do not guess the number of floors from old advice or the building next door. Ask RAJUK or a registered architect about the current rules."
+],
+[
+"What to do before buying",
+"Take the plot number and check on the planning map whether the place is residential, or marked for a road or water body. Ask an architect early how many flats are realistic."
+]
+]
+}
+},
+{
+"slug": "far-ki",
+"bn": {
+"t": "এফএআর কী, আর আপনার ফ্ল্যাটের সংখ্যা কীভাবে ঠিক হয়",
+"d": "ভবনের মোট মেঝের হিসাব, একটি সহজ উদাহরণে।",
+"s": [
+[
+"এক লাইনে",
+"এফএআর হলো ভবনের সব তলার মোট মেঝেকে জমির মাপ দিয়ে ভাগ করলে যা হয়। ৩,৬০০ বর্গফুট জমিতে এফএআর ৩ হলে মোট ১০,৮০০ বর্গফুট মেঝে করা যায়। এটি শুধু বোঝানোর উদাহরণ।"
+],
+[
+"কিসের ওপর নির্ভর করে",
+"এলাকা, প্লটের মাপ ও সামনের রাস্তার প্রস্থ অনুযায়ী এফএআর আলাদা হয়। চারপাশে কতটা জায়গা খালি রাখতে হবে, সেই নিয়মও মানতে হয়। তাই জমি বড় হলেই ফ্ল্যাট বেশি হবে, এমন নয়।"
+],
+[
+"শেয়ারের হিসাবে প্রভাব",
+"ফ্ল্যাট কম হলে জমির দাম কম মানুষের মধ্যে ভাগ হয়, প্রতিটি শেয়ারের খরচ বাড়ে। তাই জমির দর করার আগে স্থপতির কাছ থেকে সম্ভাব্য ফ্ল্যাটের সংখ্যা জেনে নিন।"
+]
+]
+},
+"en": {
+"t": "What FAR is and how it decides the number of flats",
+"d": "The total floor area of a building, explained with a simple example.",
+"s": [
+[
+"In one line",
+"FAR is the total floor area of all storeys divided by the size of the land. With a FAR of 3 on 3,600 square feet of land, you could build 10,800 square feet in total. This is only an illustration."
+],
+[
+"What it depends on",
+"FAR differs by area, plot size and road width. You must also leave open space around the building. So a larger plot does not always mean more flats."
+],
+[
+"How it affects your share",
+"With fewer flats, the land price is divided among fewer people and each share costs more. Ask an architect for the likely number of flats before you negotiate the land price."
+]
+]
+}
+},
+{
+"slug": "nirman-khoroch",
+"bn": {
+"t": "নির্মাণ খরচে কোন কোন জিনিস বাদ পড়ে যায়",
+"d": "প্রতি বর্গফুটের দর শুনে হিসাব করলে যেগুলো পরে চমকে দেয়।",
+"s": [
+[
+"দরের ভেতরে কী আছে জানুন",
+"কেউ যখন প্রতি বর্গফুটের দর বলেন, জিজ্ঞেস করুন সেটি শুধু কাঠামোর, নাকি টাইলস, রং, স্যানিটারি, বিদ্যুৎসহ। দুই জনের দর তুলনা করতে হলে একই তালিকা ধরে করুন।"
+],
+[
+"যা সাধারণত আলাদা",
+"মাটি পরীক্ষা, পাইলিং, নকশা ও অনুমোদন, লিফট, জেনারেটর, সাবস্টেশন, পানি ও পয়োনিষ্কাশন সংযোগ, সীমানাপ্রাচীর আর পাহারার খরচ অনেক সময় দরের বাইরে থাকে।"
+],
+[
+"বাড়তি টাকা রাখুন",
+"রড, সিমেন্ট ও শ্রমের দাম কাজ চলার সময় বদলায়। মোট হিসাবের সঙ্গে একটি জরুরি তহবিল ধরে রাখুন, আর কিস্তির তালিকায় সেটি শুরুতেই দেখান।"
+]
+]
+},
+"en": {
+"t": "Construction costs people forget to count",
+"d": "The items that surprise you when you plan only by the per-square-foot rate.",
+"s": [
+[
+"Ask what the rate includes",
+"When someone quotes a rate per square foot, ask whether it is for the structure only or includes tiles, paint, sanitary fittings and wiring. Compare two quotes using the same list."
+],
+[
+"What is often separate",
+"Soil test, piling, design and approval, lift, generator, substation, water and sewer connections, boundary wall and security are often outside the quoted rate."
+],
+[
+"Keep a reserve",
+"The price of steel, cement and labour changes while the work goes on. Add an emergency fund to the total and show it in the instalment plan from the start."
+]
+]
+}
+},
+{
+"slug": "rod-cement-chena",
+"bn": {
+"t": "রড, সিমেন্ট আর বালু: সাইটে গিয়ে নিজে যা দেখবেন",
+"d": "প্রকৌশলী না হয়েও মালামালের যে লক্ষণগুলো চোখে পড়ে।",
+"s": [
+[
+"রড",
+"রডের গায়ে কোম্পানির নাম ও গ্রেড ছাপা থাকে, নকশায় লেখা গ্রেডের সঙ্গে মেলান। হালকা মরিচা সাধারণ, কিন্তু খসে পড়া মোটা মরিচা থাকলে প্রকৌশলীকে জানান। মাটিতে না রেখে উঁচুতে রাখা উচিত।"
+],
+[
+"সিমেন্ট",
+"বস্তার গায়ে তৈরির তারিখ দেখুন, যত নতুন তত ভালো। বস্তার ভেতরে শক্ত দলা থাকলে ব্যবহার করবেন না। মেঝে থেকে উঁচুতে, দেয়াল থেকে দূরে, শুকনো ঘরে রাখতে হয়।"
+],
+[
+"বালু ও খোয়া",
+"বালু মুঠো করে ছেড়ে দিলে হাতে কাদা লেগে থাকলে তাতে মাটি বেশি। খোয়া বা পাথর পরিষ্কার ও প্রায় সমান মাপের হওয়া দরকার। সন্দেহ হলে পরীক্ষাগারে নমুনা পাঠাতে বলুন।"
+]
+]
+},
+"en": {
+"t": "Steel, cement and sand: what you can check on site yourself",
+"d": "Signs of good and bad material that anyone can spot.",
+"s": [
+[
+"Steel rods",
+"The maker's name and grade are marked on the rod. Match them with the grade in the design. Light rust is normal, but tell the engineer about thick, flaking rust. Rods should be stored off the ground."
+],
+[
+"Cement",
+"Look at the production date on the bag. Fresher is better. Do not use bags with hard lumps. Cement belongs in a dry room, raised off the floor and away from the wall."
+],
+[
+"Sand and aggregate",
+"Squeeze a handful of sand and let go. If mud sticks to your palm, it has too much clay. Stone or brick chips should be clean and fairly even in size. When in doubt, ask for a lab test."
+]
+]
+}
+},
+{
+"slug": "dhalai-din",
+"bn": {
+"t": "ঢালাইয়ের দিন সাইটে কী খেয়াল রাখবেন",
+"d": "ছাদ ঢালাইয়ের আগে, সময়ে ও পরে মালিকের ছোট তালিকা।",
+"s": [
+[
+"ঢালাইয়ের আগে",
+"রড বাঁধা শেষ হলে প্রকৌশলী নকশার সঙ্গে মিলিয়ে দেখেছেন কি না নিশ্চিত হোন। রডের নিচে ফাঁকা রাখার ব্লক আছে কি না, শাটারিং শক্ত কি না, বিদ্যুতের পাইপ বসেছে কি না দেখুন।"
+],
+[
+"ঢালাইয়ের সময়",
+"মসলায় বাড়তি পানি মেশালে কাজ সহজ হয়, কিন্তু কংক্রিট দুর্বল হয়। মিশ্রণের অনুপাত প্রকৌশলীর কথামতো হচ্ছে কি না দেখুন। ভাইব্রেটর দিয়ে ফাঁকা জায়গা দূর করা জরুরি।"
+],
+[
+"ঢালাইয়ের পরে",
+"কংক্রিট ভিজিয়ে রাখা বা কিউরিং বাদ দেওয়া যাবে না। কত দিন ভেজাতে হবে আর কবে শাটার খোলা যাবে, প্রকৌশলীর কাছ থেকে লিখে নিন। তাড়াহুড়ো করে শাটার খুললে বিপদ হতে পারে।"
+]
+]
+},
+"en": {
+"t": "What to watch on casting day",
+"d": "A short owner's list for before, during and after the slab is cast.",
+"s": [
+[
+"Before casting",
+"Make sure the engineer has compared the steel with the drawing. Look for spacer blocks under the rods, firm shuttering and electrical conduits already in place."
+],
+[
+"During casting",
+"Extra water makes the mix easier to work with but weakens the concrete. See that the mix follows the engineer's ratio. Using a vibrator to remove air gaps is essential."
+],
+[
+"After casting",
+"Never skip curing, which means keeping the concrete wet. Get the number of curing days and the shutter removal date from the engineer in writing. Removing shutters too early is dangerous."
+]
+]
+}
+},
+{
+"slug": "flat-size-hisab",
+"bn": {
+"t": "ফ্ল্যাটের সাইজে কমন স্পেস কত, বুঝবেন কীভাবে",
+"d": "১,২০০ বর্গফুটের ফ্ল্যাটে ঘরের ভেতরে আসলে কতটা জায়গা থাকে।",
+"s": [
+[
+"তিন ধরনের মাপ",
+"ঘরের ভেতরের ব্যবহারের জায়গা, দেয়ালসহ ফ্ল্যাটের মাপ, আর সিঁড়ি, লিফট ও লবির ভাগসহ মোট মাপ আলাদা। বিক্রির সময় সাধারণত শেষেরটিই বলা হয়।"
+],
+[
+"কী জিজ্ঞেস করবেন",
+"কমন স্পেস কত শতাংশ ধরা হয়েছে, বারান্দা যোগ আছে কি না, পার্কিং আলাদা কি না জেনে নিন। নকশার কাগজে প্রতিটি ঘরের মাপ লেখা থাকলে নিজেই যোগ করে দেখতে পারেন।"
+],
+[
+"শেয়ারে বানালে",
+"সবাই মিলে ঠিক করতে পারেন লবি ও সিঁড়ি কত বড় হবে। কমন জায়গা কমালে ঘর বড় হয়, কিন্তু চলাচল ও আগুন লাগলে বের হওয়ার পথে কখনো ছাড় দেবেন না।"
+]
+]
+},
+"en": {
+"t": "How much of a flat's size is common space?",
+"d": "How much room you really get inside a 1,200 square foot flat.",
+"s": [
+[
+"Three kinds of measurement",
+"The usable space inside, the flat's area with walls, and the total with a share of stairs, lift and lobby are three different numbers. Sellers usually quote the last one."
+],
+[
+"What to ask",
+"Ask what percentage is common space, whether the balcony is included and whether parking is separate. If the drawing shows each room's size, you can add them up yourself."
+],
+[
+"When you build together",
+"The owners can decide how large the lobby and stairs will be. Less common space means larger rooms, but never compromise on circulation and fire escape."
+]
+]
+}
+},
+{
+"slug": "alo-batash",
+"bn": {
+"t": "নকশায় আলো-বাতাস: ফ্ল্যাট বাছার আগে যা দেখবেন",
+"d": "দক্ষিণমুখী হলেই যথেষ্ট নয়, আরও কয়েকটি জিনিস আছে।",
+"s": [
+[
+"কোন দিক থেকে বাতাস",
+"ঢাকায় গরমের সময় বাতাস বেশি আসে দক্ষিণ দিক থেকে। তবে দক্ষিণে গায়ে গায়ে ভবন থাকলে সেই সুবিধা থাকে না। পাশের জমিতে পরে কী হতে পারে, সেটাও ভাবুন।"
+],
+[
+"মুখোমুখি জানালা",
+"এক দিক দিয়ে বাতাস ঢুকে অন্য দিক দিয়ে বের হওয়ার পথ থাকলে ঘর ঠান্ডা থাকে। শুধু এক দেয়ালে জানালা থাকলে বাতাস ঘোরে না। রান্নাঘর ও বাথরুমে বাইরের দিকে জানালা আছে কি না দেখুন।"
+],
+[
+"পশ্চিমের রোদ",
+"বিকেলের রোদ পশ্চিমের দেয়াল গরম করে, রাতেও তাপ থাকে। পশ্চিম দিকে সিঁড়ি, বাথরুম বা গভীর বারান্দা রাখলে শোবার ঘর আরাম পায়। নকশার সময়ই স্থপতিকে বলুন।"
+]
+]
+},
+"en": {
+"t": "Light and air: what to check in a flat's design",
+"d": "Facing south is not enough. A few other things matter too.",
+"s": [
+[
+"Where the breeze comes from",
+"In Dhaka's hot months the breeze comes mostly from the south. But a building standing close on that side takes the benefit away. Think about what may be built next door later."
+],
+[
+"Windows on opposite sides",
+"A room stays cooler when air can enter on one side and leave on another. With windows on one wall only, air does not move. Check that the kitchen and bathrooms have outside windows."
+],
+[
+"The western sun",
+"Afternoon sun heats the west wall, and the heat stays into the night. Stairs, bathrooms or a deep balcony on that side keep bedrooms comfortable. Tell the architect at the design stage."
+]
+]
+}
+},
+{
+"slug": "agun-nirapotta",
+"bn": {
+"t": "ভবনে আগুন থেকে নিরাপত্তা: নকশার সময়ই যা চাইবেন",
+"d": "পরে যোগ করা কঠিন, তাই শুরুতেই ঠিক করুন।",
+"s": [
+[
+"বের হওয়ার পথ",
+"সিঁড়ি যথেষ্ট চওড়া ও খোলা কি না, ছাদের দরজা জরুরি সময়ে খোলা যায় কি না দেখুন। বহুতল ভবনে আলাদা জরুরি সিঁড়ির নিয়ম আছে, স্থপতির কাছে জানতে চান।"
+],
+[
+"বিদ্যুৎ ও গ্যাস",
+"অনেক আগুন শুরু হয় বিদ্যুতের শর্টসার্কিট থেকে। ভালো তার, ঠিক মাপের সার্কিট ব্রেকার ও আর্থিংয়ে খরচ কমাবেন না। গ্যাস সিলিন্ডার রাখার জায়গায় বাতাস চলাচল থাকা দরকার।"
+],
+[
+"প্রতিদিনের অভ্যাস",
+"সিঁড়িতে জুতার তাক বা পুরোনো আসবাব রাখবেন না। প্রতিটি তলায় অগ্নিনির্বাপক যন্ত্র রাখুন এবং মেয়াদ দেখুন। জরুরি নম্বর ৯৯৯ সবার জানা থাকুক।"
+]
+]
+},
+"en": {
+"t": "Fire safety: what to ask for at the design stage",
+"d": "It is hard to add later, so settle it at the start.",
+"s": [
+[
+"The way out",
+"Check that the stairs are wide and clear and that the roof door opens in an emergency. Taller buildings have rules about a separate fire stair, so ask your architect."
+],
+[
+"Electricity and gas",
+"Many fires start from a short circuit. Do not save money on good wiring, correctly sized breakers and earthing. The place for gas cylinders needs ventilation."
+],
+[
+"Daily habits",
+"Keep shoe racks and old furniture off the stairs. Put a fire extinguisher on every floor and check its expiry date. Everyone should know the emergency number, 999."
+]
+]
+}
+},
+{
+"slug": "bhumikompo",
+"bn": {
+"t": "ভূমিকম্প মাথায় রেখে ভবন: মালিকের জানা দরকার",
+"d": "কোন প্রশ্নগুলো প্রকৌশলীকে করবেন, সহজ ভাষায়।",
+"s": [
+[
+"নকশা কোড মেনে কি না",
+"প্রকৌশলীকে জিজ্ঞেস করুন কাঠামোর নকশা বাংলাদেশ ন্যাশনাল বিল্ডিং কোড মেনে ভূমিকম্পের ভার ধরে করা হয়েছে কি না। উত্তর লিখিত চাইতে সংকোচ করবেন না।"
+],
+[
+"নিচতলা দুর্বল নয় তো",
+"পার্কিংয়ের জন্য নিচতলায় দেয়াল না থাকলে সেই তলা তুলনামূলক দুর্বল হতে পারে। এর সমাধান নকশায় কীভাবে করা হয়েছে জানতে চান। পরে কলাম কাটা বা দেয়াল সরানো চলবে না।"
+],
+[
+"কাজের মান",
+"কলাম ও বিমের জোড়ায় রিং বা চুড়ি ঠিক দূরত্বে আছে কি না, সেটিই অনেক সময় পার্থক্য গড়ে দেয়। তাই প্রতিটি ঢালাইয়ের আগে প্রকৌশলীর উপস্থিতি নিশ্চিত করুন।"
+]
+]
+},
+"en": {
+"t": "Building with earthquakes in mind: what owners should know",
+"d": "The questions to ask your engineer, in plain words.",
+"s": [
+[
+"Does the design follow the code?",
+"Ask whether the structure was designed for earthquake load under the Bangladesh National Building Code. Do not hesitate to ask for the answer in writing."
+],
+[
+"Is the ground floor weak?",
+"When the ground floor has no walls because of parking, that floor can be weaker. Ask how the design deals with it. Never cut a column or remove a structural wall later."
+],
+[
+"Quality of work",
+"The spacing of the ties where columns and beams meet often makes the difference. Make sure the engineer is present before each casting."
+]
+]
+}
+},
+{
+"slug": "lift-generator",
+"bn": {
+"t": "লিফট, জেনারেটর ও পানির ট্যাংক: আগে থেকে যা ভাববেন",
+"d": "কমন জিনিসের খরচ শুধু কেনার সময় নয়, প্রতি মাসেও।",
+"s": [
+[
+"মাপ ঠিক করা",
+"কতগুলো পরিবার থাকবে, সেই অনুযায়ী লিফটের ধারণক্ষমতা ও পানির ট্যাংকের মাপ ঠিক হয়। খুব ছোট নিলে প্রতিদিন ভোগান্তি, খুব বড় নিলে অকারণ খরচ।"
+],
+[
+"কেনার আগে তুলনা",
+"লিফট ও জেনারেটরের দাম ছাড়াও বিক্রির পরের সেবা, যন্ত্রাংশ পাওয়া যায় কি না আর বছরে রক্ষণাবেক্ষণের খরচ জেনে নিন। কয়েকটি ভবনে গিয়ে ব্যবহারকারীর সঙ্গে কথা বলুন।"
+],
+[
+"মাসিক চাঁদা",
+"পাহারাদার, পরিচ্ছন্নতা, বিদ্যুৎ ও মেরামত মিলিয়ে মাসে কত লাগবে, তার একটি আনুমানিক হিসাব শুরুতেই সবাইকে দিন। ভবিষ্যতের বড় মেরামতের জন্য প্রতি মাসে কিছু জমা রাখুন।"
+]
+]
+},
+"en": {
+"t": "Lift, generator and water tank: plan these early",
+"d": "Shared equipment costs money every month, not only when you buy it.",
+"s": [
+[
+"Getting the size right",
+"The number of families decides the lift capacity and the size of the water tank. Too small means daily trouble, too large means needless cost."
+],
+[
+"Compare before buying",
+"Beyond the price of a lift or generator, ask about after-sales service, spare parts and yearly maintenance. Visit a few buildings and talk to people who use them."
+],
+[
+"The monthly charge",
+"Give everyone an early estimate for guards, cleaning, electricity and repairs. Set aside a little every month for large repairs in the future."
+]
+]
+}
+},
+{
+"slug": "parking-ar-chad",
+"bn": {
+"t": "পার্কিং আর ছাদ নিয়ে ঝগড়া এড়াবেন যেভাবে",
+"d": "শেয়ারের ভবনে সবচেয়ে বেশি মতভেদ হয় এই দুই জায়গা নিয়ে।",
+"s": [
+[
+"পার্কিং কার",
+"ফ্ল্যাটের চেয়ে গাড়ির জায়গা কম হলে কে পাবেন, ভাগ হবে কীভাবে, আলাদা দাম দিতে হবে কি না, নকশার সময়ই লিখে ঠিক করুন। অতিথির গাড়ি ও মোটরসাইকেলের জায়গাও ভাবুন।"
+],
+[
+"ছাদ সবার",
+"ছাদ সাধারণত সবার যৌথ জায়গা। বাগান, কাপড় শুকানো, অনুষ্ঠান, সৌরবিদ্যুৎ, কে কোথায় কী করবেন তার সহজ নিয়ম রাখুন। ওপরতলার মালিকের একার অধিকার নেই, এটি চুক্তিতে লিখুন।"
+],
+[
+"ভবিষ্যতে বাড়তি তলা",
+"পরে অনুমোদন পেলে বাড়তি তলা হবে কি না, হলে কার হবে, সেই প্রশ্নের উত্তরও আগে ঠিক করুন। অনুমোদন ও প্রকৌশলীর মত ছাড়া বাড়তি তলা বিপজ্জনক।"
+]
+]
+},
+"en": {
+"t": "How to avoid fights over parking and the roof",
+"d": "These two cause the most disagreement in shared buildings.",
+"s": [
+[
+"Who gets the parking",
+"If there are fewer spaces than flats, decide in writing at the design stage who gets them, how they are divided and whether they cost extra. Plan for visitors and motorcycles too."
+],
+[
+"The roof belongs to all",
+"The roof is normally shared. Keep simple rules for gardens, drying clothes, events and solar panels. State in the agreement that the top-floor owner has no sole right to it."
+],
+[
+"Extra floors later",
+"Decide now whether a floor may be added if approval comes later, and who would own it. An extra floor without approval and an engineer's opinion is dangerous."
+]
+]
+}
+},
+{
+"slug": "kisti-porikolpona",
+"bn": {
+"t": "কিস্তির পরিকল্পনা: মাসের আয় থেকে শেয়ারের টাকা",
+"d": "কত টাকার শেয়ার নিলে চাপ হবে না, নিজের হিসাব নিজে করুন।",
+"s": [
+[
+"আগে মাসের হিসাব",
+"মাসের আয় থেকে সংসার, সন্তানের পড়াশোনা, ভাড়া ও ঋণের কিস্তি বাদ দিন। যা থাকে, তার পুরোটা শেয়ারে ধরবেন না। কয়েক মাসের খরচ আলাদা জমা রাখুন।"
+],
+[
+"কখন বেশি টাকা লাগে",
+"সাধারণত জমি কেনা, ভিতের কাজ আর শেষের ফিনিশিংয়ে একসঙ্গে বেশি টাকা লাগে। এই সময়গুলো কবে আসবে জেনে সঞ্চয়পত্র, ডিপিএস বা বোনাসের তারিখ মিলিয়ে নিন।"
+],
+[
+"ভাড়া আর কিস্তি একসঙ্গে",
+"ফ্ল্যাট না ওঠা পর্যন্ত ভাড়াও দিতে হবে, এটি অনেকে ভুলে যান। কাজ দেরি হলে আরও কয়েক মাস টানতে পারবেন কি না, সেই হিসাবও করুন।"
+]
+]
+},
+"en": {
+"t": "Planning instalments from your monthly income",
+"d": "Work out for yourself what size of share will not strain you.",
+"s": [
+[
+"Start with the month",
+"Take household costs, school fees, rent and loan payments out of your income. Do not commit everything that is left. Keep several months of expenses aside."
+],
+[
+"When larger amounts are due",
+"Buying the land, the foundation and the final finishing usually need more money at once. Find out when these will come and match them with the dates of your savings or bonus."
+],
+[
+"Rent and instalments together",
+"Many people forget that they must keep paying rent until they move in. Check whether you could manage a few more months if the work runs late."
+]
+]
+}
+},
+{
+"slug": "bank-loan",
+"bn": {
+"t": "শেয়ারে ফ্ল্যাট বানাতে ব্যাংকঋণ: আগে যা জেনে নেবেন",
+"d": "ঋণ পাওয়া যাবে ধরে নিয়ে শেয়ার নেওয়ার আগে পড়ুন।",
+"s": [
+[
+"ব্যাংক কী দেখে",
+"সাধারণত আয়, চাকরি বা ব্যবসার প্রমাণ, আগের ঋণের ইতিহাস আর সম্পত্তির কাগজ দেখা হয়। জমির কাগজে সমস্যা থাকলে ঋণ আটকে যায়, তাই যাচাইয়ের কাজ এখানেও লাগে।"
+],
+[
+"যৌথ জমিতে আলাদা প্রশ্ন",
+"জমি কয়েকজনের নামে হলে ব্যাংক সব মালিকের সম্মতি বা আলাদা শর্ত চাইতে পারে। শেয়ার নেওয়ার আগে অন্তত দুটি ব্যাংকে গিয়ে নিজের কাগজ দেখিয়ে জেনে নিন।"
+],
+[
+"মোট কত ফেরত দেবেন",
+"শুধু মাসিক কিস্তি নয়, পুরো মেয়াদে মোট কত টাকা ফেরত যাবে জিজ্ঞেস করুন। সুদের হার বদলাতে পারে কি না, আগে শোধ করলে খরচ কত, প্রসেসিং ফি কত, লিখে নিন।"
+]
+]
+},
+"en": {
+"t": "Bank loans for a land-share flat: find out first",
+"d": "Read this before you take a share expecting a loan.",
+"s": [
+[
+"What banks look at",
+"Usually your income, proof of job or business, past loans and the property papers. A problem in the land papers stops the loan, so careful checking helps here too."
+],
+[
+"Jointly owned land raises questions",
+"When land is in several names, a bank may want every owner's consent or set other conditions. Visit at least two banks with your papers before you take a share."
+],
+[
+"The total you will repay",
+"Ask for the total repayment over the full term, not only the monthly amount. Write down whether the rate can change, the cost of early repayment and the processing fee."
+]
+]
+}
+},
+{
+"slug": "dalal-chena",
+"bn": {
+"t": "জমির দালালের সঙ্গে কাজ করার নিরাপদ নিয়ম",
+"d": "ভালো দালাল সময় বাঁচান, তবে যাচাইয়ের কাজ নিজের।",
+"s": [
+[
+"কমিশন আগে ঠিক করুন",
+"কত কমিশন, কখন দেবেন, কে দেবেন, কথা শুরুর আগেই পরিষ্কার করুন। কমিশন রেজিস্ট্রির পরে দেওয়ার কথা বললে দুই পক্ষেরই কাজ শেষ করার আগ্রহ থাকে।"
+],
+[
+"মালিকের সঙ্গে সরাসরি কথা",
+"মালিকের সঙ্গে দেখা না করিয়ে টাকা চাইলে সাবধান হোন। মালিকের পরিচয়পত্র দেখুন, ছবি ও নাম দলিলের সঙ্গে মেলান। দাম মালিকের মুখ থেকেই শুনুন।"
+],
+[
+"তাড়াহুড়োর ফাঁদ",
+"আজ না দিলে অন্যজন নিয়ে নেবে, এই কথায় সিদ্ধান্ত নেবেন না। কাগজের ফটোকপি নিয়ে যাচাইয়ের জন্য কয়েক দিন সময় চান। সময় দিতে না চাইলে জমিটি ছেড়ে দেওয়াই ভালো।"
+]
+]
+},
+"en": {
+"t": "Working safely with a land broker",
+"d": "A good broker saves time, but the checking is still your job.",
+"s": [
+[
+"Settle the commission first",
+"Agree on how much, when and who pays before you begin. Paying after registration gives both sides a reason to finish the job."
+],
+[
+"Speak to the owner directly",
+"Be careful if someone asks for money without letting you meet the owner. See the owner's ID and match the name and photo with the deed. Hear the price from the owner."
+],
+[
+"The trap of hurry",
+"Do not decide because someone says another buyer will take it today. Take photocopies and ask for a few days to verify them. If they refuse, it is better to let the plot go."
+]
+]
+}
+},
+{
+"slug": "jomi-malik-joint",
+"bn": {
+"t": "জমির মালিকদের জন্য: জমি দিয়ে ফ্ল্যাট নেওয়ার আগে",
+"d": "জমির বদলে ফ্ল্যাটের ভাগ নিলে কোন কথাগুলো আগে ঠিক করবেন।",
+"s": [
+[
+"ভাগ কীভাবে ঠিক হয়",
+"জমির দাম, জায়গা, রাস্তা আর কতগুলো ফ্ল্যাট হবে, এসব মিলিয়ে ভাগ ঠিক হয়। একটিমাত্র প্রস্তাবে রাজি না হয়ে জমির বর্তমান দর আলাদা করে জেনে নিন, তারপর তুলনা করুন।"
+],
+[
+"কোন ফ্ল্যাট আপনার",
+"শুধু কতটি ফ্ল্যাট নয়, কোন তলা, কোন দিক, পার্কিংসহ কি না, নকশায় চিহ্ন দিয়ে চুক্তিতে যুক্ত করুন। ফিটিংস ও টাইলসের মানও লিখে রাখুন।"
+],
+[
+"সময় ও সুরক্ষা",
+"কাজ শেষের তারিখ, দেরি হলে ক্ষতিপূরণ বা ভাড়া, কাজ বন্ধ হলে জমি ফেরতের নিয়ম লিখুন। আমমোক্তারনামায় কী কী ক্ষমতা দিচ্ছেন, উকিলের সঙ্গে প্রতিটি লাইন পড়ে সই করুন।"
+]
+]
+},
+"en": {
+"t": "For landowners: before you exchange land for flats",
+"d": "What to settle first when you take a share of flats for your land.",
+"s": [
+[
+"How the split is decided",
+"It depends on the land price, location, road and the number of flats. Do not accept a single offer. Find out the current land price separately and compare."
+],
+[
+"Which flats are yours",
+"Agree on the floor, side and parking, not only the number of flats, and attach the marked drawing to the agreement. Write down the standard of fittings and tiles too."
+],
+[
+"Time and protection",
+"Include a completion date, compensation or rent for delay, and how the land returns if work stops. Read every line of the power of attorney with a lawyer before signing."
+]
+]
+}
+},
+{
+"slug": "elaka-bachai",
+"bn": {
+"t": "কোন এলাকায় ফ্ল্যাট নেবেন: নিজের জন্য ছোট পরীক্ষা",
+"d": "দাম নয়, আগে নিজের প্রতিদিনের জীবন দিয়ে এলাকা বাছুন।",
+"s": [
+[
+"সকাল আর রাতে যান",
+"একই এলাকায় অফিসের সময় আর রাত দশটার পরে দুবার যান। যানজট, রিকশা পাওয়া, রাস্তার আলো আর নিরাপত্তা দুই সময়ে দুই রকম হয়।"
+],
+[
+"পানি, গ্যাস, বর্ষা",
+"স্থানীয় বাসিন্দাদের জিজ্ঞেস করুন পানির চাপ কেমন, গ্যাসের লাইন আছে কি না, বর্ষায় পানি কত দিন জমে থাকে। বৃষ্টির পরদিন গিয়ে দেখলে সবচেয়ে ভালো বোঝা যায়।"
+],
+[
+"পাঁচ বছর পরের কথা",
+"সন্তানের স্কুল, হাসপাতাল, মা-বাবার হাঁটার জায়গা, কাজের দূরত্ব লিখে নম্বর দিন। যে এলাকা মোট নম্বরে এগিয়ে, দাম একটু বেশি হলেও সেটিই অনেক সময় আরামের।"
+]
+]
+},
+"en": {
+"t": "Which area should you live in? A small test",
+"d": "Choose with your daily life first and the price second.",
+"s": [
+[
+"Go in the morning and at night",
+"Visit the same area at office time and again after ten at night. Traffic, rickshaws, street lights and safety look different at each hour."
+],
+[
+"Water, gas and the rainy season",
+"Ask residents about water pressure, gas lines and how long water stays after heavy rain. A visit on the day after rain tells you the most."
+],
+[
+"Think five years ahead",
+"Score each area for school, hospital, a place for your parents to walk and distance to work. The area with the highest total is often the comfortable one, even at a slightly higher price."
+]
+]
+}
+},
+{
+"slug": "hostantor-kagoj",
+"bn": {
+"t": "ফ্ল্যাট বুঝে নেওয়ার দিন যে কাগজ আর জিনিস মিলাবেন",
+"d": "চাবি নেওয়ার আগে এক ঘণ্টা সময় দিন, পরে অনেক ঝামেলা বাঁচবে।",
+"s": [
+[
+"কাগজ",
+"নিজের অংশের দলিল, অনুমোদিত নকশার কপি, ভবন ব্যবহারের সনদ, বিদ্যুৎ ও পানির মিটারের কাগজ আর কমন খরচের হিসাব চেয়ে নিন। কোনোটি বাকি থাকলে কবে পাবেন, লিখিত নিন।"
+],
+[
+"ঘর ঘুরে দেখা",
+"সব কল একসঙ্গে ছেড়ে পানির চাপ দেখুন, বাথরুমের পানি নামে কি না দেখুন। প্রতিটি সুইচ, সকেট, দরজা ও জানালা চালান। দেয়াল ও ছাদে ভেজা দাগ আছে কি না খুঁজুন।"
+],
+[
+"ত্রুটির তালিকা",
+"যা ঠিক নেই, ছবি তুলে তালিকা বানান এবং দায়িত্বে থাকা মানুষের সই নিন। কত দিনে ঠিক হবে তারিখ লিখুন। প্রথম বর্ষার পর আবার একবার দেখে নিন।"
+]
+]
+},
+"en": {
+"t": "What to check on the day you take over your flat",
+"d": "Spend an hour before you take the keys and save a lot of trouble later.",
+"s": [
+[
+"Papers",
+"Ask for the deed of your share, a copy of the approved design, the occupancy certificate, electricity and water meter papers and the shared accounts. If something is pending, get the date in writing."
+],
+[
+"Walk through the flat",
+"Open all taps together to test the pressure and watch the drains. Try every switch, socket, door and window. Look for damp marks on walls and ceilings."
+],
+[
+"List the defects",
+"Photograph what is wrong, make a list and have the person in charge sign it with a repair date. Look again after the first rainy season."
+]
+]
+}
+},
+{
+"slug": "malik-somiti",
+"bn": {
+"t": "ভবনের মালিক সমিতি: শুরু থেকেই যেভাবে গুছিয়ে নেবেন",
+"d": "ভালো ভবন ভালো থাকে নিয়মে, শুধু নির্মাণে নয়।",
+"s": [
+[
+"কেন দরকার",
+"পাহারা, পরিষ্কার, লিফট, পানি, বিদ্যুৎ বিল, এসব প্রতিদিনের কাজ। দায়িত্ব ভাগ না থাকলে একজনের ঘাড়ে পড়ে, পরে কেউ আর এগিয়ে আসেন না।"
+],
+[
+"সহজ নিয়ম",
+"প্রতি বছর নতুন কমিটি, মাসে একবার হিসাব, বড় খরচে সবার মত, এই তিনটি নিয়মই যথেষ্ট শুরু করার জন্য। হিসাবের কাগজ নোটিশ বোর্ডে বা গ্রুপে দিন।"
+],
+[
+"ভাড়াটিয়াও অংশ",
+"অনেক ফ্ল্যাটে ভাড়াটিয়া থাকবেন। শব্দ, ময়লা, পার্কিং ও অতিথির নিয়ম তাঁদেরও লিখে দিন। অভিযোগ জানানোর একটি নির্দিষ্ট নম্বর রাখলে ঝগড়া কমে।"
+]
+]
+},
+"en": {
+"t": "Setting up an owners' association from day one",
+"d": "A good building stays good through rules, not construction alone.",
+"s": [
+[
+"Why you need one",
+"Guards, cleaning, the lift, water and electricity bills are daily work. Without shared duties it falls on one person, and later nobody steps forward."
+],
+[
+"Simple rules",
+"A new committee every year, accounts once a month and everyone's vote on large costs are enough to begin with. Post the accounts on the notice board or in the group."
+],
+[
+"Tenants are part of it",
+"Many flats will have tenants. Give them the rules on noise, waste, parking and guests in writing too. One fixed number for complaints reduces arguments."
+]
+]
+}
+}
+]
