@@ -154,7 +154,8 @@ private class Paint3(val base: IntArray, val mask: IntArray, val w: Int, val h: 
                 val u = ((x + .5f) / w - .5f) * fo; val v = (.5f - (y + .5f) / h) * h / w * fo - .02f * fo; val yy = v * cx + sx; val zz = v * sx - cx; if (zz > -1e-3f) continue
                 val t = 1.5f / -zz; val fx = (-.55f + (u * cz - yy * sq) * t); val fy = (-4.5f + (u * sq + yy * cz) * t); val a = (t * t * fo / w / 1.5f * .8f / sz).coerceIn(.002f, .5f)
                 val iu = floor(fx / sz).toInt(); val iv = floor(fy / sz).toInt(); val fu = fx / sz - iu; val fv = fy / sz - iv; val gw = (if (fl == 1) .0022f else .005f) / sz
-                fun edge(e: Float) = ((gw + a - e) / (2 * a)).coerceIn(0f, 1f) * min(1f, 2 * gw / (a + gw) + .25f); val e = max(edge(min(fu, 1 - fu)), edge(min(fv, 1 - fv)))
+                fun edge(e: Float) = ((gw + a - e) / (2 * a)).coerceIn(0f, 1f) * min(1f, 2 * gw / (a + gw) + .25f)
+                val e = max(edge(min(fu, 1 - fu)), edge(min(fv, 1 - fv)))
                 val src = if (fl == 3 && (iu + iv) and 1 != 0) c2 else c1; var s = 1 + (rnd(iu, iv) - .5f) * (if (fl == 4) .28f else .07f)
                 if (fl == 1) s *= 1 - .22f * max(0f, 1 - abs(noise(fx * 1.3f + rnd(iu, iv) * 3, fy * 1.3f + rnd(iv, iu) * 3)) * 7) else if (fl == 2) s *= 1 + noise(fx * 5, fy * 5) * .05f
                 for (n in 0..2) c[n] = src[n] * s * (1 - e) + gr[n] * e; val k = l / .30f * .62f; mix(p, G - ye, c[0] * k, c[1] * k, c[2] * k)
@@ -174,7 +175,8 @@ private fun Dots(title: String, all: List<Long>, on: Int, set: (Int) -> Unit) = 
 fun PaintRoom() {
     val c = LocalContext.current; var tool by remember { mutableStateOf<Paint3?>(null) }; var pic by remember { mutableStateOf<Bitmap?>(null) }
     var wa by remember { mutableIntStateOf(0) }; var fl by remember { mutableIntStateOf(0) }; var wo by remember { mutableIntStateOf(0) }; var be by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { withContext(Dispatchers.Default) { fun px(id: Int) = BitmapFactory.decodeResource(c.resources, id, BitmapFactory.Options().apply { inScaled = false; inPreferredConfig = Bitmap.Config.ARGB_8888 }).let { m -> IntArray(m.width * m.height).also { m.getPixels(it, 0, m.width, 0, 0, m.width, m.height) } to (m.width to m.height) }; val a = px(R.drawable.bed); val b = px(R.drawable.bed_mask); Paint3(a.first, b.first, a.second.first, a.second.second) }.let { tool = it } }
+    LaunchedEffect(Unit) { withContext(Dispatchers.Default) { fun px(id: Int) = BitmapFactory.decodeResource(c.resources, id, BitmapFactory.Options().apply { inScaled = false; inPreferredConfig = Bitmap.Config.ARGB_8888 }).let { m -> IntArray(m.width * m.height).also { m.getPixels(it, 0, m.width, 0, 0, m.width, m.height) } to (m.width to m.height) }
+        val a = px(R.drawable.bed); val b = px(R.drawable.bed_mask); Paint3(a.first, b.first, a.second.first, a.second.second) }.let { tool = it } }
     LaunchedEffect(tool, wa, fl, wo, be) { tool?.let { q -> pic = withContext(Dispatchers.Default) { q.run(wa, fl, wo, be) } } }
     LazyColumn(Modifier.fillMaxSize().testTag("paint"), contentPadding = PaddingValues(bottom = 40.dp)) {
         item { Box(Modifier.padding(horizontal = Side)) { Column(Modifier.padding(top = 4.dp, bottom = 16.dp)) { Text(t("নিজের পছন্দে সাজান", "Make it yours"), style = MaterialTheme.typography.displaySmall); Text(t("রঙে চাপ দিন, ঘর সঙ্গে সঙ্গে বদলে যাবে।", "Tap a colour and the room changes at once."), Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) } } }

@@ -25,7 +25,8 @@ fun Context.pdf(s: Site, c: Calc, down: Int, months: Int) {
     g.drawRect(0f, 0f, 595f, 7f, Paint().apply { color = leaf }); BitmapFactory.decodeResource(resources, R.drawable.logo)?.let { g.drawBitmap(it, null, RectF(43f, 34f, 105f, 96f), Paint(Paint.FILTER_BITMAP_FLAG)) }
     put("VPD Properties & Development", 120f, 62f, 21f, serif); put(s.address.now() + ", " + s.phoneShow, 120f, 84f, 12f, sans, soft); put(t("শেয়ারের খরচের হিসাব", "Land-share cost estimate"), 43f, 150f, 31f, serif, leaf)
     var y = 200f; fun row(a: String, b: String) { put(a, 43f, y, 15f, sans); put(b, 552f, y, 15f, bold, ink, true); g.drawLine(43f, y + 11, 552f, y + 11, Paint().apply { color = 0xFFD3DDD5.toInt() }); y += 34 }
-    fun tk(n: Double) = t(num(n) + " টাকা", "Tk " + num(n)); val n = c.n
+    fun tk(n: Double) = t(num(n) + " টাকা", "Tk " + num(n))
+    val n = c.n
     row(t("জমি", "Land"), t("${num(c.k.toDouble(), 1)} কাঠা, প্রতি কাঠা ${num(c.l.toDouble())} লাখ টাকা", "${num(c.k.toDouble(), 1)} katha at Tk ${num(c.l.toDouble())} lakh each")); row(t("ভবন", "Building"), t("${bn(c.f)} তলা ফ্ল্যাট, প্রতি তলায় ${bn(c.u)}টি", "${c.f} floors of flats, ${c.u} per floor")); row(t("ফ্ল্যাটের সাইজ", "Flat size"), num(c.s.toDouble()) + t(" বর্গফুট", " sq ft")); row(t("নির্মাণ, প্রতি বর্গফুট", "Construction, per sq ft"), tk(c.r.toDouble())); row(t("জমির অংশ", "Land part"), tk(c.land / n)); row(t("নির্মাণের অংশ", "Construction part"), tk(c.build / n))
     g.drawRect(43f, y - 6, 552f, y + 82, Paint().apply { color = 0xFFEFF5EF.toInt() }); put(t("একটি শেয়ার, অর্থাৎ একটি ফ্ল্যাট", "One share, which is one flat"), 60f, y + 22, 14f, sans, soft); put(tk(c.share), 60f, y + 62, 33f, serif, leaf); y += 118
     val first = c.share * down / 100; row(t("শুরুতে ${bn(down)}%", "$down% at the start"), tk(first)); row(t("বাকিটা ${bn(months)} মাসে, প্রতি মাসে", "The rest over $months months, each month"), tk((c.share - first) / months))

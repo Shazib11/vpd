@@ -97,7 +97,8 @@ fun CalcPage(s: Store) {
             }
         }
         item { Column(Modifier.padding(top = 40.dp).testTag("kisti")) {
-            fun k(n: Double) = t(num(n) + " টাকা", "Tk " + num(n)); val first = c.share * down / 100; val e = emi(loan * 1e5, rate.toDouble(), years)
+            fun k(n: Double) = t(num(n) + " টাকা", "Tk " + num(n))
+            val first = c.share * down / 100; val e = emi(loan * 1e5, rate.toDouble(), years)
             Text(t("মাসে কত করে দিতে হবে?", "How much each month?"), style = MaterialTheme.typography.headlineSmall)
             Range(t("শুরুতে দেবেন", "Paid at the start"), bn(down) + "%", down.toFloat(), 5f..80f, 1f) { down = it.toInt() }; Range(t("বাকিটা কত মাসে", "Months for the rest"), bn(months) + t(" মাস", " months"), months.toFloat(), 6f..60f, 1f) { months = it.toInt() }
             Row2(t("শুরুতে", "At the start"), k(first)); Row2(t("প্রতি মাসে", "Each month"), k((c.share - first) / months))

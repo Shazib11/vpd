@@ -120,7 +120,17 @@ palm(-11.6,9,11); palm(12.0,12,12.5); palm(28.9,18,13)
 rf=random.Random(77)
 for i in range(95):
     x=rf.uniform(-230,230); y=rf.uniform(56,300); neighbour(x,x+rf.uniform(8,13),y,y+10,rf.randint(4,12),rf.randint(0,4),200+i)
-box('grass',-400,90,-.5,400,600,-.05)
+box('grass',-1500,-1500,-.9,1500,1500,-.35); box('grass',80,-4.4,-.4,260,90,-.03); box('grass',-260,-4.4,-.4,-160,90,-.03); box('grass',-400,90,-.5,400,600,-.05)
+rg=random.Random(99)
+for x0,x1 in ((52,250),(-250,-128)): # রাস্তার ধার ধরে আরও ভবন
+    x=x0
+    while x<x1: q=rg.uniform(11,15); neighbour(x,x+q,rg.uniform(0,2),15,rg.randint(4,8),rg.randint(0,4),700+int(x)); x+=q+2.5
+    x=x0
+    while x<x1: q=rg.uniform(9,13); neighbour(x,x+q,rg.uniform(26,30),rg.uniform(40,46),rg.randint(4,9),rg.randint(0,4),900+int(x)); x+=q+4
+for i in range(110): # দূরের শহর
+    x=rg.uniform(-420,420); y=rg.uniform(300,620); h=rg.uniform(12,42); box(NB[rg.randint(0,4)],x,y,-.4,x+rg.uniform(10,22),y+12,h)
+for i in range(70): # নদীর পারের মতো দূরের পাশ
+    x=rg.uniform(-420,420); y=rg.uniform(-420,-150); neighbour(x,x+rg.uniform(9,14),y,y+11,rg.randint(3,9),rg.randint(0,4),1200+i)
 # poles and wires
 for x in (-24,14.5,42): bar('conc',(x,-5.0,0),(x,-5.0,8.6),.12); bar('metal',(x-.9,-5,8.1),(x+.9,-5,8.1),.05)
 # ---------- plot
