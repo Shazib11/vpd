@@ -67,3 +67,17 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "shots-${{ matrix.api }}", path: shots, retention-days: 14 }
+  # অ্যাপের ফাইল ও পর্দার ছবি "app-file" শাখায় রাখে, সেখান থেকে সরাসরি নামানো যায়
+  file:
+    needs: phone
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/in }
+      - run: |
+          git checkout --orphan app-file && git rm -rfq . && rm -rf ./*
+          cp /tmp/in/app/app-debug.apk VPD-test.apk; cp /tmp/in/app/app-release.aab .
+          for a in 26 36; do mkdir -p shots/$a; cp /tmp/in/shots-$a/*.png shots/$a/; done
+          git add -A -f . && git -c user.name=vpd -c user.email=vpd@users.noreply.github.com commit -qm "app" && git push -f origin app-file
