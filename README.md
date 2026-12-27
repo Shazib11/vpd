@@ -2,6 +2,7 @@
 
 - **ওয়েবসাইট:** `node build.mjs` চালালে `dist/` তৈরি হয়। Cloudflare Pages: Build command `npm run build`, Output `dist`।
   - `/` মূল পাতা, `/share/` ফেসবুক বুস্টের পাতা, `/jomi/` জমির মালিকদের পাতা (আলাদা বুস্টেও দেওয়া যায়), `/privacy/`।
+- **ঠিকানা:** https://vpdproperties.pages.dev (Cloudflare Pages প্রজেক্ট `vpdproperties`)।
 - **তথ্য বদলানো:** `content/site.json` (নম্বর, ঠিকানা, এলাকা, `pixel`, `play`, `site`)। লেখা `content/text.json`।
   - নতুন প্রজেক্ট: `projects`-এ `{"name":"","area":"","size":"","left":"","price":"","img":""}`। ওয়েবসাইট ও অ্যাপ দুটোতেই চলে আসে, অ্যাপ আপডেট লাগে না। মিথ্যা বা অনিশ্চিত তথ্য নয়।
   - `pixel`-এ Meta Pixel ID বসালে PageView, Lead (ফর্ম) ও Contact (কল/WhatsApp) মাপা শুরু হয়।
