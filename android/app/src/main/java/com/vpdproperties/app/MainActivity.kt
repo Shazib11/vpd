@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
                             TABS.forEachIndexed { i, x ->
-                                NavigationBarItem(nav.tab == i, { nav.tab = i }, { Icon(if (nav.tab == i) x.on else x.off, null) }, Modifier.testTag("tab$i"),
+                                NavigationBarItem(nav.tab == i, { if (nav.tab == i) nav.guide = null; nav.tab = i }, { Icon(if (nav.tab == i) x.on else x.off, null) }, Modifier.testTag("tab$i"),
                                     label = { Text(t(x.b, x.e), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
                                     colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.secondary, selectedIconColor = LampInk, selectedTextColor = MaterialTheme.colorScheme.onSurface))
                             }
