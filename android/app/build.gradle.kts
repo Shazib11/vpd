@@ -12,8 +12,8 @@ android {
         applicationId = "com.vpdproperties.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -25,7 +25,7 @@ android {
         storeFile = file(ks); storePassword = System.getenv("KEYSTORE_PASS"); keyAlias = System.getenv("KEY_ALIAS") ?: "vpd"; keyPassword = System.getenv("KEYSTORE_PASS")
     }
     // সাইটের একই লেখা ও তথ্য অ্যাপেও থাকে
-    sourceSets { getByName("main") { assets.srcDir("../../content") } }
+    sourceSets { getByName("main") { assets.srcDir("../../app-data") } }
     buildTypes {
         release {
             if (!ks.isNullOrEmpty()) signingConfig = signingConfigs.getByName("play")

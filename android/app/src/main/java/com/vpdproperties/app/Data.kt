@@ -13,8 +13,13 @@ import java.net.URL
 import java.util.Locale
 import kotlin.math.roundToInt
 
+const val SITE = "https://vpdproperties.pages.dev"
 private const val DIG = "০১২৩৪৫৬৭৮৯"
-fun bn(s: Any): String = s.toString().map { if (it in '0'..'9') DIG[it - '0'] else it }.joinToString("")
+/** ভাষা: বদলালে সব পর্দা সঙ্গে সঙ্গে বদলায় */
+object Lang { var en by mutableStateOf(false) }
+fun t(b: String, e: String) = if (Lang.en) e else b
+fun Pair<String, String>.now() = if (Lang.en) second.ifEmpty { first } else first
+fun bn(s: Any): String = if (Lang.en) s.toString() else s.toString().map { if (it in '0'..'9') DIG[it - '0'] else it }.joinToString("")
 fun en(s: String): String = s.map { val i = DIG.indexOf(it); if (i >= 0) '0' + i else it }.joinToString("")
 
 /** ১২,৩৪,৫৬৭ ধাঁচে কমা */
@@ -25,7 +30,8 @@ fun num(n: Double, p: Int = 0): String {
     val g = if (a.length <= 3) a else a.dropLast(3).reversed().chunked(2).joinToString(",").reversed() + "," + a.takeLast(3)
     return bn((if (neg) "-" else "") + g + if (d.size > 1) "." + d[1] else "")
 }
-fun taka(n: Double): String = if (n >= 1e7) num(n / 1e7, 2) + " কোটি" else num(n / 1e5, 1) + " লাখ"
+fun taka(n: Double): String = if (n >= 1e7) num(n / 1e7, 2) + t(" কোটি", " crore") else num(n / 1e5, 1) + t(" লাখ", " lakh")
+fun money(n: Double) = t(taka(n) + " টাকা", "Tk " + taka(n))
 
 /** ওয়েবসাইটের src/app.js-এর হিসাবের সঙ্গে হুবহু এক */
 data class Calc(val k: Float = 5f, val l: Float = 60f, val f: Int = 8, val u: Int = 2, val s: Int = 1200, val r: Int = 2800) {
@@ -35,7 +41,7 @@ data class Calc(val k: Float = 5f, val l: Float = 60f, val f: Int = 8, val u: In
     val share get() = (land + build) / n
     val sft get() = share / s
     fun json(): JSONObject = JSONObject().put("k", k.toDouble()).put("l", l.toDouble()).put("f", f).put("u", u).put("s", s).put("r", r)
-    fun text() = "${num(k.toDouble(), 1)} কাঠা, কাঠা ${num(l.toDouble())} লাখ, ${num(f.toDouble())} তলা, ${num(s.toDouble())} বর্গফুট"
+    fun text() = t("${num(k.toDouble(), 1)} কাঠা, কাঠা ${num(l.toDouble())} লাখ, ${num(f.toDouble())} তলা, ${num(s.toDouble())} বর্গফুট", "${num(k.toDouble(), 1)} katha at ${num(l.toDouble())} lakh, $f floors, ${num(s.toDouble())} sq ft")
     companion object {
         fun of(o: JSONObject) = Calc(o.optDouble("k", 5.0).toFloat(), o.optDouble("l", 60.0).toFloat(), o.optInt("f", 8), o.optInt("u", 2), o.optInt("s", 1200), o.optInt("r", 2800))
     }
@@ -44,19 +50,33 @@ data class Calc(val k: Float = 5f, val l: Float = 60f, val f: Int = 8, val u: In
 fun less(sft: Double, market: Double): Int = ((1 - sft / market) * 100).roundToInt()
 fun phoneOk(s: String): String? = en(s).filter { it.isDigit() }.removePrefix("88").takeIf { Regex("01[3-9]\\d{8}").matches(it) }
 
+private fun JSONObject.two(k: String) = optString(k + "Bn") to optString(k + "En")
 class Project(o: JSONObject) {
-    val name: String = o.optString("name"); val area: String = o.optString("area"); val size: String = o.optString("size")
-    val left: String = o.optString("left"); val price: String = o.optString("price")
-    val line get() = listOf(area, size, if (left.isEmpty()) "" else "খালি শেয়ার $left", price).filter { it.isNotEmpty() }.joinToString(", ")
+    val name = o.two("name"); private val area = o.two("area"); private val size = o.two("size"); private val price = o.two("price"); val left: String = o.optString("left")
+    val line get() = listOf(area.now(), size.now(), if (left.isEmpty()) "" else t("খালি শেয়ার ", "Shares left: ") + left, price.now()).filter { it.isNotEmpty() }.joinToString(", ")
 }
+class Text(o: JSONObject) { val title: String = o.getString("t"); val about: String = o.optString("d"); val parts = o.optJSONArray("s").pairs() }
+class Guide(o: JSONObject) {
+    val slug: String = o.getString("slug"); val date: String = o.optString("date"); private val b = Text(o.getJSONObject("bn")); private val e = o.optJSONObject("en")?.let { Text(it) }
+    val now get() = if (Lang.en) e ?: b else b
+    val link get() = SITE + (if (Lang.en && e != null) "/en" else "") + "/guide/$slug/"
+    val day: String get() { val p = date.split("-").map { it.toIntOrNull() ?: 1 }; if (p.size < 3) return ""; return if (Lang.en) "${p[2]} ${ME[p[1] - 1]} ${p[0]}" else bn("${p[2]} ${MB[p[1] - 1]} ${p[0]}") }
+}
+private val MB = listOf("জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর")
+private val ME = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 class Site(o: JSONObject) {
-    val phone: String = o.optString("phone"); val phoneShow: String = o.optString("phoneShow"); val address: String = o.optString("address")
-    val facebook: String = o.optString("facebook"); val site: String = o.optString("site")
-    val areas = o.optJSONArray("areas").strings()
+    val phone: String = o.optString("phone"); val phoneShow get() = bn(phone.take(5) + "-" + phone.drop(5))
+    val address = o.getJSONArray("address").pair(); val notice = o.optJSONArray("notice")?.pair() ?: ("" to ""); val facebook: String = o.optString("facebook")
+    val areas = o.optJSONArray("areas").pairs()
     val projects = o.optJSONArray("projects").let { a -> List(a?.length() ?: 0) { Project(a!!.getJSONObject(it)) } }
+    val guides = o.optJSONArray("guides").let { a -> List(a?.length() ?: 0) { Guide(a!!.getJSONObject(it)) } }
+    private val pick: String = o.optString("pick"); val today get() = guides.firstOrNull { it.slug == pick } ?: guides.firstOrNull()
 }
-fun JSONArray?.strings(): List<String> = List(this?.length() ?: 0) { this!!.optString(it) }
-fun JSONArray?.pairs(): List<Pair<String, String>> = List(this?.length() ?: 0) { val a = this!!.getJSONArray(it); a.getString(0) to a.getString(1) }
+fun JSONArray.pair(): Pair<String, String> = optString(0) to optString(1)
+fun JSONArray?.pairs(): List<Pair<String, String>> = List(this?.length() ?: 0) { this!!.getJSONArray(it).pair() }
+/** [[বাংলা জোড়া],[ইংরেজি জোড়া]] */
+class Both(a: JSONArray) { private val b = a.getJSONArray(0).pair(); private val e = a.getJSONArray(1).pair(); val now get() = if (Lang.en) e else b }
+fun JSONArray?.both(): List<Both> = List(this?.length() ?: 0) { Both(this!!.getJSONArray(it)) }
 
 class Plot(val name: String, val done: Set<Int>)
 
@@ -65,12 +85,15 @@ class Store(private val c: Context) {
     val p: SharedPreferences = c.getSharedPreferences("vpd", Context.MODE_PRIVATE)
     private fun asset(n: String) = c.assets.open(n).bufferedReader().use { it.readText() }
     private val text = JSONObject(asset("text.json"))
-    val stages = text.optJSONArray("stages").pairs()
-    val faq = text.optJSONArray("faq").pairs()
-    val docs = text.optJSONArray("docs").pairs()
-    var site by mutableStateOf(runCatching { Site(JSONObject(p.getString("site", null)!!)) }.getOrElse { Site(JSONObject(asset("site.json"))) })
+    val stages = text.optJSONArray("stages").both()
+    val faq = text.optJSONArray("faq").both()
+    val docs = text.optJSONArray("docs").both()
+    val sizes = text.optJSONArray("sizes").pairs(); val katha = text.optJSONArray("katha").pairs(); val roads = text.optJSONArray("roads").pairs()
+    init { Lang.en = p.getBoolean("en", false) }
+    fun lang(en: Boolean) { Lang.en = en; p.edit().putBoolean("en", en).apply() }
+    var site by mutableStateOf(runCatching { Site(JSONObject(p.getString("site2", null)!!)) }.getOrElse { Site(JSONObject(asset("seed.json"))) })
     var notify by mutableStateOf(p.getBoolean("notify", false)); private set
-    fun notify(on: Boolean) { notify = on; p.edit().putBoolean("notify", on).putStringSet("seen", site.projects.map { it.name }.toSet()).apply(); Notify.plan(c, on) }
+    fun notify(on: Boolean) { notify = on; p.edit().putBoolean("notify", on).putStringSet("seen", site.projects.map { it.name.first }.toSet()).apply(); Notify.plan(c, on) }
 
     var saved by mutableStateOf(runCatching { val a = JSONArray(p.getString("calc", "[]")); List(a.length()) { Calc.of(a.getJSONObject(it)) } }.getOrDefault(emptyList())); private set
     fun saved(l: List<Calc>) { saved = l; p.edit().putString("calc", JSONArray(l.map { it.json() }).toString()).apply() }
@@ -80,17 +103,24 @@ class Store(private val c: Context) {
 
     /** নেট থেকে আনে; অন্য থ্রেডে ডাকতে হয় */
     fun fetch(): Site? = runCatching {
-        val h = URL(site.site + "/site.json").openConnection() as HttpURLConnection
+        val h = URL("$SITE/api/app.json").openConnection() as HttpURLConnection
         h.connectTimeout = 9000; h.readTimeout = 9000
         val s = h.inputStream.bufferedReader().use { it.readText() }
-        Site(JSONObject(s)).also { require(it.phone.isNotEmpty() && it.areas.isNotEmpty() && it.site.startsWith("https://")); p.edit().putString("site", s).apply() }
+        Site(JSONObject(s)).also { require(it.phone.isNotEmpty() && it.areas.isNotEmpty() && it.guides.isNotEmpty()); p.edit().putString("site2", s).apply() }
     }.getOrNull()
+
+    /** আগ্রহ বা জমির তথ্য পাঠায়; না গেলেও WhatsApp-এ কথা বলা যায় */
+    fun send(o: JSONObject): Boolean = runCatching {
+        val h = URL("$SITE/api/lead").openConnection() as HttpURLConnection
+        h.requestMethod = "POST"; h.doOutput = true; h.connectTimeout = 9000; h.readTimeout = 9000; h.setRequestProperty("content-type", "application/json")
+        h.outputStream.use { it.write(o.toString().toByteArray()) }; h.responseCode == 200
+    }.getOrDefault(false)
 }
 
-fun Context.open(uri: String, miss: String = "এটি খোলার অ্যাপ পাওয়া যায়নি") {
+fun Context.open(uri: String, miss: String = t("এটি খোলার অ্যাপ পাওয়া যায়নি", "No app found to open this")) {
     try { startActivity(Intent(if (uri.startsWith("tel:")) Intent.ACTION_DIAL else Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     catch (_: Exception) { Toast.makeText(this, miss, Toast.LENGTH_LONG).show() }
 }
 fun Context.whatsapp(s: Site, t: String) = open("https://wa.me/88${s.phone}?text=${Uri.encode(t)}")
-fun Context.call(s: Site) = open("tel:+88${s.phone}", "কল করা যাচ্ছে না। নম্বর ${s.phoneShow}")
+fun Context.call(s: Site) = open("tel:+88${s.phone}", t("কল করা যাচ্ছে না। নম্বর ", "Cannot place the call. The number is ") + s.phoneShow)
 fun Context.share(t: String) { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null)) }

@@ -30,15 +30,16 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private class Tab(val t: String, val on: ImageVector, val off: ImageVector)
+private class Tab(val b: String, val e: String, val on: ImageVector, val off: ImageVector)
 private val TABS = listOf(
-    Tab("শুরু", Icons.Filled.Apartment, Icons.Outlined.Apartment), Tab("হিসাব", Icons.Filled.Calculate, Icons.Outlined.Calculate),
-    Tab("কাগজপত্র", Icons.Filled.FactCheck, Icons.Outlined.FactCheck), Tab("যোগাযোগ", Icons.Filled.Call, Icons.Outlined.Call),
+    Tab("শুরু", "Home", Icons.Filled.Apartment, Icons.Outlined.Apartment), Tab("হিসাব", "Cost", Icons.Filled.Calculate, Icons.Outlined.Calculate),
+    Tab("জানুন", "Guides", Icons.Filled.MenuBook, Icons.Outlined.MenuBook), Tab("কাগজ", "Papers", Icons.Filled.FactCheck, Icons.Outlined.FactCheck), Tab("যোগাযোগ", "Contact", Icons.Filled.Call, Icons.Outlined.Call),
 )
 
 /** এক পাতা থেকে আরেক পাতায় যাওয়া; area ও land যোগাযোগের ফর্মে বসে */
 class Nav { var tab by mutableIntStateOf(0); var area by mutableStateOf(""); var land by mutableStateOf(false); var sky by mutableStateOf(true)
-    fun ask(area: String = "", land: Boolean = false) { this.area = area; this.land = land; tab = 3 } }
+    fun ask(area: String = "", land: Boolean = false) { this.area = area; this.land = land; tab = 4 }
+    var guide by mutableStateOf<String?>(null); fun read(slug: String) { guide = slug; tab = 2 } }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,14 +54,14 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) { withContext(Dispatchers.IO) { s.fetch() }?.let { s.site = it } }
                 val dark = isSystemInDarkTheme() || (nav.tab == 0 && nav.sky)
                 DisposableEffect(dark) { enableEdgeToEdge(SystemBarStyle.auto(C.TRANSPARENT, C.TRANSPARENT) { dark }); onDispose {} }
-                BackHandler(nav.tab != 0) { nav.tab = 0 }
+                BackHandler(nav.tab != 0) { if (nav.tab == 2 && nav.guide != null) nav.guide = null else nav.tab = 0 }
                 Scaffold(contentWindowInsets = WindowInsets(0), bottomBar = {
                     Column {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
-                            TABS.forEachIndexed { i, t ->
-                                NavigationBarItem(nav.tab == i, { nav.tab = i }, { Icon(if (nav.tab == i) t.on else t.off, null) }, Modifier.testTag("tab$i"),
-                                    label = { Text(t.t, style = MaterialTheme.typography.labelSmall) },
+                            TABS.forEachIndexed { i, x ->
+                                NavigationBarItem(nav.tab == i, { nav.tab = i }, { Icon(if (nav.tab == i) x.on else x.off, null) }, Modifier.testTag("tab$i"),
+                                    label = { Text(t(x.b, x.e), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
                                     colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.secondary, selectedIconColor = LampInk, selectedTextColor = MaterialTheme.colorScheme.onSurface))
                             }
                         }
@@ -68,7 +69,7 @@ class MainActivity : ComponentActivity() {
                 }) { pad ->
                     val holder = rememberSaveableStateHolder()
                     AnimatedContent(nav.tab, Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad), { fadeIn(tween(260)) togetherWith fadeOut(tween(140)) }, label = "tab") { t ->
-                        holder.SaveableStateProvider(t) { when (t) { 0 -> Home(s, nav); 1 -> CalcPage(s); 2 -> Docs(s); else -> Ask(s, nav) } }
+                        holder.SaveableStateProvider(t) { when (t) { 0 -> Home(s, nav); 1 -> CalcPage(s); 2 -> Guides(s, nav); 3 -> Docs(s); else -> Ask(s, nav) } }
                     }
                     // ঘড়ির পেছনে পর্দা, যাতে নিচের লেখা মিশে না যায়; হোমের ছবির ওপর লাগে না
                     if (nav.tab != 0 || !nav.sky) Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(MaterialTheme.colorScheme.background))

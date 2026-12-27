@@ -36,7 +36,7 @@ fun Line(text: String, modifier: Modifier = Modifier, fg: Color = MaterialTheme.
 fun Fold(title: String, body: String) {
     var open by rememberSaveable(title) { mutableStateOf(false) }
     val turn by animateFloatAsState(if (open) 180f else 0f, label = "turn")
-    Column(Modifier.fillMaxWidth().clickable(onClickLabel = if (open) "বন্ধ করুন" else "খুলুন") { open = !open }) {
+    Column(Modifier.fillMaxWidth().clickable(onClickLabel = if (open) t("বন্ধ করুন", "Close") else t("খুলুন", "Open")) { open = !open }) {
         Row(Modifier.padding(vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             Icon(Icons.Filled.ExpandMore, null, Modifier.padding(start = 12.dp).rotate(turn), tint = MaterialTheme.colorScheme.primary)

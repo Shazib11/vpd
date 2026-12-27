@@ -66,8 +66,8 @@ async function admin(env, q, p, m, u) {
   }
   if (p === 'login' && m === 'POST') {
     if (await limit(env, await who(env, q, 'p'), 8, 900) || await limit(env, 'p:all', 80, 900)) return json({ e: 'many' }, 429)
-    const pw = await get(env, '_pw'); if (!pw) return json({ e: 'setup' }, 409)
-    const b = await body(); if (!same(await hash(String(b.password || ''), pw.salt), pw.h)) return json({ e: 'wrong' }, 403)
+    const pw = await get(env, '_pw'), b = await body(), got = await hash(String(b.password || ''), pw?.salt || 'x'); if (!pw) return json({ e: 'setup' }, 409)
+    if (!same(got, pw.h)) return json({ e: 'wrong' }, 403)
     await env.DB.prepare('DELETE FROM tries WHERE k=?').bind(await who(env, q, 'p')).run(); return enter(env)
   }
   const tok = (q.headers.get('cookie') || '').match(/(?:^|;\s*)vpd_s=([a-f0-9]{64})/)?.[1], th = tok && await sha(tok)
