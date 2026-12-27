@@ -47,7 +47,7 @@ private fun Hero(s: Store, nav: Nav, list: LazyListState) {
     val words = remember { Animatable(if (seen) 1f else 0f) }
     LaunchedEffect(Unit) { if (!seen) { lamp.animateTo(1f, tween(2600, 500, LinearEasing)); seen = true } }
     LaunchedEffect(Unit) { words.animateTo(1f, tween(1400, 250, CubicBezierEasing(.16f, .8f, .3f, 1f))) }
-    Box(Modifier.fillMaxWidth().height((h * .86f).coerceIn(520.dp, 900.dp)).clipToBounds().background(Color(0xFF1D4D66)).testTag("hero")) {
+    Box(Modifier.fillMaxWidth().height((h * .86f).coerceIn(430.dp, 900.dp)).clipToBounds().background(Color(0xFF1D4D66)).testTag("hero")) {
         val move = Modifier.fillMaxSize().offset(y = h * .1f).graphicsLayer {
             val y = if (list.firstVisibleItemIndex == 0) list.firstVisibleItemScrollOffset.toFloat() else 0f
             translationY = y * .35f; val z = 1.07f - .07f * words.value; scaleX = z; scaleY = z; transformOrigin = TransformOrigin(.5f, .9f)
@@ -132,13 +132,15 @@ private fun Areas(s: Store, nav: Nav) = Column(Modifier.fillMaxWidth().backgroun
     Text("যেখানে বানাতে চাই", color = Color.White, style = MaterialTheme.typography.headlineMedium)
     Text("পছন্দের এলাকায় চাপ দিন, আগ্রহের ফর্মে বসে যাবে।", Modifier.padding(top = 6.dp, bottom = 14.dp), color = Color(0xFFD8EADF))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        s.site.areas.forEach { a -> Text(a, Modifier.clickable { nav.ask(a) }.padding(vertical = 5.dp), color = Color.White, style = MaterialTheme.typography.displaySmall) }
+        s.site.areas.forEach { a -> Text(a, Modifier.alignByBaseline().clickable { nav.ask(a) }.padding(vertical = 5.dp), color = Color.White, style = MaterialTheme.typography.displaySmall) }
     }
 }
 
 @Composable
 fun Home(s: Store, nav: Nav) {
     val list = rememberLazyListState()
+    val sky by remember { derivedStateOf { list.firstVisibleItemIndex == 0 } }
+    LaunchedEffect(sky) { nav.sky = sky }
     LazyColumn(Modifier.fillMaxSize().testTag("home"), list) {
         item("hero") { Hero(s, nav, list) }
         item("status") { Status(s) }

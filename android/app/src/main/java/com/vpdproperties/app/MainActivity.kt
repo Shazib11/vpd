@@ -12,6 +12,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -36,7 +37,7 @@ private val TABS = listOf(
 )
 
 /** এক পাতা থেকে আরেক পাতায় যাওয়া; area ও land যোগাযোগের ফর্মে বসে */
-class Nav { var tab by mutableIntStateOf(0); var area by mutableStateOf(""); var land by mutableStateOf(false)
+class Nav { var tab by mutableIntStateOf(0); var area by mutableStateOf(""); var land by mutableStateOf(false); var sky by mutableStateOf(true)
     fun ask(area: String = "", land: Boolean = false) { this.area = area; this.land = land; tab = 3 } }
 
 class MainActivity : ComponentActivity() {
@@ -50,7 +51,7 @@ class MainActivity : ComponentActivity() {
                 val nav = remember { Nav().apply { tab = keep } }
                 LaunchedEffect(nav.tab) { keep = nav.tab }
                 LaunchedEffect(Unit) { withContext(Dispatchers.IO) { s.fetch() }?.let { s.site = it } }
-                val dark = isSystemInDarkTheme() || nav.tab == 0
+                val dark = isSystemInDarkTheme() || (nav.tab == 0 && nav.sky)
                 DisposableEffect(dark) { enableEdgeToEdge(SystemBarStyle.auto(C.TRANSPARENT, C.TRANSPARENT) { dark }); onDispose {} }
                 BackHandler(nav.tab != 0) { nav.tab = 0 }
                 Scaffold(contentWindowInsets = WindowInsets(0), bottomBar = {
@@ -69,6 +70,8 @@ class MainActivity : ComponentActivity() {
                     AnimatedContent(nav.tab, Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad), { fadeIn(tween(260)) togetherWith fadeOut(tween(140)) }, label = "tab") { t ->
                         holder.SaveableStateProvider(t) { when (t) { 0 -> Home(s, nav); 1 -> CalcPage(s); 2 -> Docs(s); else -> Ask(s, nav) } }
                     }
+                    // ঘড়ির পেছনে পর্দা, যাতে নিচের লেখা মিশে না যায়; হোমের ছবির ওপর লাগে না
+                    if (nav.tab != 0 || !nav.sky) Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(MaterialTheme.colorScheme.background))
                 }
             }
         }
