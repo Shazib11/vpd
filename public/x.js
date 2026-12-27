@@ -31,6 +31,7 @@ const pn = $('.pano'); if (pn) {
   const cv = $('canvas', pn), hs = $('.hs', pn), gl = cv.getContext('webgl', { antialias: false, powerPreference: 'high-performance' }), N = JSON.parse(pn.dataset.names), rad = Math.PI / 180
   // [কোন ঘরে যায়, কোন দিকে (ডিগ্রি), ওপর-নিচ]
   const H = { living: [['dining', -168, -14], ['balcony', -2, -12], ['bed', -139, -14]], dining: [['living', 11.5, -12], ['bed', -52, -14]], bed: [['living', -150, -14]], balcony: [['living', 182, -14]] }, START = { living: 25, dining: -20, bed: 8, balcony: 20 }
+  if (innerWidth < innerHeight) START.living = 10
   let yaw = START.living, pit = -4, zoom = 1, vy = 0, vp = 0, cur = 'living', busy = 0, mix = 0, B = null, dirty = 1, on = 1, idle = !calm, W = 1, Hh = 1; const tex = {}
   if (!gl) pn.replaceChildren(el('img', { src: '/img/room-day.webp' + V, alt: '' })); else {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o }, P = gl.createProgram()

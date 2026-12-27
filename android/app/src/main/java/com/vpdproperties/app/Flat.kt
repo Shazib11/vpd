@@ -51,7 +51,7 @@ import kotlin.math.*
 /** ঘর, আর কোন দিকে কোন ঘরে যাওয়া যায়: [ঘর, দিক, ওপর-নিচ] ডিগ্রিতে; ওয়েবসাইটের public/x.js-এর সঙ্গে এক */
 private class Spot(val b: String, val e: String, val pic: Int, val yaw: Float, val doors: List<Triple<Int, Float, Float>>)
 private val ROOMS = listOf(
-    Spot("বসার ঘর", "Living room", R.drawable.pano_living, 25f, listOf(Triple(1, -168f, -14f), Triple(3, -2f, -12f), Triple(2, -139f, -14f))),
+    Spot("বসার ঘর", "Living room", R.drawable.pano_living, 10f, listOf(Triple(1, -168f, -14f), Triple(3, -2f, -12f), Triple(2, -139f, -14f))),
     Spot("খাবার ঘর", "Dining", R.drawable.pano_dining, -20f, listOf(Triple(0, 11.5f, -12f), Triple(2, -52f, -14f))),
     Spot("শোবার ঘর", "Bedroom", R.drawable.pano_bed, 8f, listOf(Triple(0, -150f, -14f))),
     Spot("বারান্দা", "Balcony", R.drawable.pano_balcony, 20f, listOf(Triple(0, 182f, -14f))),
@@ -192,7 +192,7 @@ fun PaintRoom() {
 /* ---------- চারপাশে ঘোরা ---------- */
 @Composable
 fun Around() {
-    val c = LocalContext.current; val n = 36; val cache = remember { arrayOfNulls<Bitmap>(n) }; var at by remember { mutableFloatStateOf(0f) }; var pic by remember { mutableStateOf<Bitmap?>(null) }; var auto by remember { mutableStateOf(true) }
+    val c = LocalContext.current; val n = 36; val cache = remember { arrayOfNulls<Bitmap>(n) }; var at by remember { mutableFloatStateOf(17f) }; var pic by remember { mutableStateOf<Bitmap?>(null) }; var auto by remember { mutableStateOf(true) }
     suspend fun get(i: Int) = cache[i] ?: withContext(Dispatchers.IO) { runCatching { c.assets.open("o/%02d.webp".format(java.util.Locale.US, i)).use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 }) } }.getOrNull() }?.also { cache[i] = it }
     val i = at.roundToInt().coerceIn(0, n - 1)
     LaunchedEffect(i) { get(i)?.let { pic = it } }

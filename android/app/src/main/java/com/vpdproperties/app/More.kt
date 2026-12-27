@@ -40,7 +40,9 @@ import java.util.*
 @Composable
 fun Extra(s: Store, nav: Nav, page: String) {
     val dark = page == "tour" || page == "around"
-    Column(Modifier.fillMaxSize().background(if (dark) Color(0xFF0B1D28) else MaterialTheme.colorScheme.background).statusBarsPadding()) {
+    if (page == "tour") return Box(Modifier.fillMaxSize()) { Tour()   // ঘরের দৃশ্য পুরো পর্দায়, ফেরার বোতাম তার ওপরে
+        IconButton({ nav.page = null }, Modifier.statusBarsPadding().padding(8.dp).background(Color(0x990B1D28), Shape).testTag("back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t("ফিরে যান", "Back"), tint = Color.White) } }
+    Column(Modifier.fillMaxSize().background(if (dark) Color(0xFF0B1D28) else MaterialTheme.colorScheme.background).statusBarsPadding().then(if (dark) Modifier else Modifier.navigationBarsPadding())) {
         IconButton({ nav.page = null }, Modifier.padding(start = 8.dp).testTag("back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t("ফিরে যান", "Back"), tint = if (dark) Color.White else MaterialTheme.colorScheme.onBackground) }
         Box(Modifier.weight(1f)) { when (page) { "tour" -> Tour(); "paint" -> PaintRoom(); "around" -> Around(); "news" -> News(s); "ask" -> Question(s, nav); "visit" -> Visit(s); else -> Owner(s) } }
     }
