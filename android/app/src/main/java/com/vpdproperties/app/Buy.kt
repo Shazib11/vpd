@@ -26,7 +26,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-private fun state(p: Prop) = when (p.status) { "talk" -> t("কথা চলছে", "In discussion"); "booked" -> t("বুকিং হয়েছে", "Booked"); "sold" -> t("বিক্রি হয়ে গেছে", "Sold"); else -> "" }
+private fun state(p: Prop) = when (p.status) { "talk" -> t("কথা চলছে", "In discussion"); "booked" -> t("বুকিং হয়েছে", "Booked"); "sold" -> if (p.kind == "rent") t("ভাড়া হয়ে গেছে", "Rented") else t("বিক্রি হয়ে গেছে", "Sold"); else -> "" }
 
 /** কেনা ও ভাড়ার তালিকা, চাপ দিলে বিস্তারিত */
 @Composable

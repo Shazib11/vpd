@@ -1,6 +1,7 @@
 // ব্যবসার নিয়ম এক জায়গায়: সাইট, API আর অ্যাডমিন (admin/biz.js হয়ে) সবাই এখান থেকে নেয়
 export const KINDS = { share: ['ল্যান্ড শেয়ার', 'Land share'], new: ['নতুন ফ্ল্যাট', 'New flat'], old: ['পুরাতন ফ্ল্যাট', 'Used flat'], house: ['বাড়ি', 'House'], land: ['জমি', 'Land'], shop: ['দোকান ও অফিস', 'Shop or office'], rent: ['ভাড়া', 'For rent'] }
 export const PSTAT = { open: ['খালি আছে', 'Available'], talk: ['কথা চলছে', 'In discussion'], booked: ['বুকিং হয়েছে', 'Booked'], sold: ['বিক্রি হয়ে গেছে', 'Sold'] }
+export const pstat = p => p.kind === 'rent' && p.status === 'sold' ? ['ভাড়া হয়ে গেছে', 'Rented'] : PSTAT[p.status]
 export const FACE = { s: ['দক্ষিণ', 'South'], n: ['উত্তর', 'North'], e: ['পূর্ব', 'East'], w: ['পশ্চিম', 'West'], se: ['দক্ষিণ-পূর্ব', 'South-east'], sw: ['দক্ষিণ-পশ্চিম', 'South-west'] }
 export const FEATS = { lift: ['লিফট', 'Lift'], park: ['গাড়ি রাখার জায়গা', 'Car parking'], gen: ['জেনারেটর', 'Generator'], gas: ['লাইনের গ্যাস', 'Piped gas'], guard: ['দারোয়ান', 'Security guard'], cctv: ['সিসি ক্যামেরা', 'CCTV'], roof: ['ছাদ ব্যবহার', 'Rooftop access'], corner: ['কর্নার প্লট', 'Corner plot'], loan: ['ব্যাংকঋণে নেওয়া যাবে', 'Bank loan possible'], ready: ['এখনই ওঠা যাবে', 'Ready to move in'] }
 export const PDOCS = [['মূল দলিল', 'Title deed'], ['বায়া দলিল', 'Earlier deeds'], ['খতিয়ান', 'Khatian'], ['নামজারি', 'Mutation'], ['খাজনার দাখিলা', 'Land tax receipt'], ['রাজউকের অনুমোদন', 'RAJUK approval'], ['দায়মুক্তির সনদ', 'Encumbrance certificate'], ['ওয়ারিশ সনদ', 'Heir certificate']]
