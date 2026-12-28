@@ -6,6 +6,8 @@ import { connect, sync, read, plain, publish } from '../../src/lib/fb.js'
 import { cron, backup } from '../../src/lib/cron.js'
 import { owner } from '../../src/lib/owner.js'
 import { KINDS, COSTK, LOOK, PAY0, nextDate } from '../../src/lib/biz.js'
+import { KEYS, IMG } from '../../src/lib/d3.js'
+import { seePic, tidy } from '../../src/lib/see.js'
 const cookie = (t, age) => `vpd_s=${t}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`
 async function enter(env, uid, more = {}) { const t = rnd(); await env.DB.prepare('INSERT INTO sessions(t,exp,uid) VALUES(?,?,?)').bind(await sha(t), now() + 30 * 86400, uid).run(); return json({ ok: 1, ...more }, 200, { 'set-cookie': cookie(t, 30 * 86400) }) }
 /** পাসওয়ার্ড ভুলে গেলে কাজে লাগে; একেকটি একবার চলে, শুধু ছাপ রাখা হয় */
@@ -27,7 +29,7 @@ export async function onRequest({ request: q, env, params }) {
   } catch (e) { console.log(p, e?.stack || e); return json({ e: 'server' }, 500) }
 }
 async function app(env) {
-  const d = await load(env), s = d.s, img = p => ({ ...p, live: undefined, img: p.img ? u0 + p.img : '' }), u0 = 'https://vpdproperties.pages.dev'
+  const d = await load(env), s = d.s, img = p => ({ ...p, live: undefined, d: undefined, d3: p.d ? 1 : undefined, img: p.img ? u0 + p.img : '' }), u0 = 'https://vpdproperties.pages.dev'
   return json({ phone: s.phone, address: [s.addressBn, s.addressEn], facebook: s.facebook, notice: [s.noticeBn, s.noticeEn], areas: d.areas.map(a => [a[1], a[2]]), projects: d.projects.map(img), props: d.props.slice(0, 200).map(p => ({ ...p, imgs: p.imgs.map(x => u0 + x) })), posts: d.posts.slice(0, 30).map(p => ({ id: p.id, at: p.at, bn: p.bn, en: p.en, titleBn: p.titleBn, titleEn: p.titleEn, img: p.img ? u0 + p.img : '', link: p.link })), flats: d.flats, reviews: d.reviews, about: [s.aboutBn, s.aboutEn], hours: [s.hoursBn, s.hoursEn], pick: d.pick?.slug || '', guides: d.guides.slice(0, 60).map(g => ({ slug: g.slug, date: g.date, bn: g.bn, en: g.en })) }, 200, { 'cache-control': 'public, max-age=300' })
 }
 async function help(env) {
@@ -43,7 +45,7 @@ async function upload(env, q) {
   const i = await image(q, 1.6e6); if (!i) return json({ e: 'img' }, 400)
   const k = rnd(16) + '.' + i.x; await env.MEDIA.put('priv/' + k, i.a, { metadata: { t: i.t }, expirationTtl: 86400 }); return json({ id: k })
 }
-const PAGES = ['home', 'share', 'jomi', 'guide', 'elaka', 'privacy', 'flat', 'hisab', 'khobor', 'about', 'project', 'dekha', 'bikri', 'chai', 'bikrikorun', 'boost']
+const PAGES = ['home', 'share', 'jomi', 'guide', 'elaka', 'privacy', 'flat', 'hisab', 'khobor', 'about', 'project', 'dekha', 'bikri', 'chai', 'bikrikorun', 'boost', '3d']
 async function hit(env, q) {
   const b = await q.json().catch(() => ({})), page = PAGES.includes(b.p) ? b.p : null
   if (!page || /bot|crawl|spider|preview/i.test(q.headers.get('user-agent') || '')) return json({})
@@ -194,11 +196,17 @@ async function admin(env, q, p, m, u) {
     for (const k of ['daily', 'fbAuto', 'visits']) if (k in b) w.push(put(env, k, !!b[k]))
     if (w.length) await env.DB.batch(w); return ok()
   }
+  if (what === 'see' && m === 'POST') { // ৩ডি বানানোর সময় ছবি বা এলোমেলো লেখা পড়া
+    if (await limit(env, 'see', 60, 3600)) return json({ e: 'many' }, 429); const b = await body(); return json({ r: /^\/media\/[\w.-]+$/.test(b.src || '') ? await seePic(env, b.src) : cut(b.text, 3000) ? await tidy(env, cut(b.text, 3000)) : null })
+  }
   if (what === 'project') {
     if (m === 'DELETE') { await env.DB.batch([env.DB.prepare('DELETE FROM projects WHERE id=?').bind(+id), env.DB.prepare("DELETE FROM recs WHERE type='task' AND pid=?").bind(+id)]); return ok() }
     const b = await body(), v = {}; for (const [k, n] of Object.entries({ nameBn: 80, nameEn: 80, areaBn: 60, areaEn: 60, sizeBn: 60, sizeEn: 60, priceBn: 80, priceEn: 80, left: 10, textBn: 600, textEn: 600, img: 80 })) v[k] = cut(b[k], n)
     const sub = (o, K, n = 20) => { const r = {}; for (const k of K) if (o && o[k] !== undefined && o[k] !== '') r[k] = cut(o[k], n); return r }
     v.c = sub(b.c, COSTK); v.sched = sub(b.sched, Object.keys(PAY0)); v.b = sub(b.b, ['floors', 'units', 'col', 'ground', 'roof', 'lifts']); for (const k of ['floors', 'units', 'lifts']) if (v.b[k] !== undefined) v.b[k] = String(parseInt(bnNum(v.b[k])) || ''); if (v.b.col && !LOOK.col[v.b.col]) v.b.col = ''; for (const k of ['showCost', 'showPay', 'showB']) v[k] = !!b[k]; v.featBn = cut(b.featBn, 800); v.featEn = cut(b.featEn, 800); v.stage = cut(b.stage, 20); v.memo = cut(b.memo, 2000)
+    if (b.d3) { const q = v.d3 = sub(b.d3, Object.keys(KEYS), 700); for (const k in KEYS) if (q[k]) q[k] = k === 'rooms' ? q[k].split('\n').filter(l => /^[a-z]+ [\d.]{1,5}x[\d.]{1,5}$/.test(l)).slice(0, 16).join('\n') : cut(['w', 'l', 'road', 'beds', 'baths', 'balc'].includes(k) ? bnNum(q[k]).replace(/[^\d.]/g, '') : q[k], KEYS[k]); if (q.map && !/^-?\d{1,2}\.\d+,\s*-?\d{1,3}\.\d+$/.test(q.map)) q.map = ''
+      q.imgs = (Array.isArray(b.d3.imgs) ? b.d3.imgs : []).filter(x => IMG[x?.k] && /^\/media\/[\w.-]+$/.test(x.src || '')).slice(0, 12).map(x => ({ k: x.k, src: x.src })); if (/^\d{2,3},\d{2,3}(;\d{1,3},\d{1,3},\d{1,3},\d{1,3}){4,420}$/.test(b.d3.walls || '')) { q.walls = b.d3.walls; q.crop = /^[\d.,]{7,40}$/.test(b.d3.crop || '') ? b.d3.crop : '' } }
+    v.show3 = !!b.show3; v.src = cut(b.src, 3000)
     v.docs = (Array.isArray(b.docs) ? b.docs : []).map(Number).filter(n => n >= 0 && n < DOCS.length); v.docsDate = /^\d{4}-\d\d-\d\d$/.test(b.docsDate) ? b.docsDate : ''; if (!v.nameBn) return json({ e: 'name' }, 400); if (v.img && !/^\/media\/[\w.-]+$/.test(v.img)) v.img = ''
     if (id) await env.DB.prepare('UPDATE projects SET v=?,live=?,sort=? WHERE id=?').bind(JSON.stringify(v), b.live ? 1 : 0, +b.sort || 0, +id).run()
     else await env.DB.prepare('INSERT INTO projects(v,live,sort) VALUES(?,?,?)').bind(JSON.stringify(v), b.live ? 1 : 0, +b.sort || 0).run()

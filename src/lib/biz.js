@@ -38,7 +38,7 @@ export function schedule(share, p, day) {
 }
 
 /** সামনে থেকে ভবনের আঁকা ছবি: তলা, ইউনিট, নিচতলা, রং ও ছাদ অনুযায়ী বদলায় */
-export const LOOK = { col: { white: ['সাদা', '#e9e4d8', '#c9c2b2'], brick: ['ইটের লাল', '#a65a40', '#83422d'], wood: ['কাঠের বাদামি', '#9a6b42', '#76502f'], grey: ['ধূসর', '#8d979b', '#6c7579'], green: ['সবুজাভ', '#7f9a83', '#617a66'] }, ground: { park: 'গাড়ি রাখার জায়গা', shop: 'দোকান' }, roof: { garden: 'ছাদবাগান', plain: 'খোলা ছাদ', hall: 'কমিউনিটি রুম' } }
+export const LOOK = { col: { white: ['সাদা', '#e9e4d8', '#c9c2b2'], brick: ['ইটের লাল', '#a65a40', '#83422d'], wood: ['কাঠের বাদামি', '#9a6b42', '#76502f'], grey: ['ধূসর', '#8d979b', '#6c7579'], green: ['সবুজাভ', '#7f9a83', '#617a66'] }, ground: { park: 'গাড়ি রাখার জায়গা', shop: 'দোকান' }, roof: { garden: 'ছাদবাগান', plain: 'খোলা ছাদ', hall: 'কমিউনিটি রুম', pool: 'সুইমিং পুল' } }
 export function bld(b, label = '') {
   const f = Math.min(20, Math.max(1, Math.round(N(b.floors) || 8))), u = Math.min(6, Math.max(1, Math.round(N(b.units) || 2))), [, c, c2] = LOOK.col[b.col] || LOOK.col.white, uw = 116, fh = 54, bw = u * uw + 44, W = bw + 320, top = 96, H = top + f * fh + 76 + 34, x0 = 160, y0 = top + f * fh
   let s = 7; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647, r = (x, y, w, h, q, m = '') => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${q}"${m}/>`, lit = () => rn() < .68 ? '#ffd894' : '#24404b'

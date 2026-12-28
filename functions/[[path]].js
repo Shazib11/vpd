@@ -14,6 +14,7 @@ export async function onRequestGet({ request, env, params, next }) {
   const en = a[0] === 'en', [k, x, z] = (en ? a.slice(1) : a), out = (kind, arg, status = 200) => new Response(page(d, kind, en, arg), { status, headers: H })
   if (!k) return out('home')
   if (!x && ['share', 'jomi', 'privacy', 'flat', 'hisab', 'about', 'malik'].includes(k)) return out(k)
+  if (k === '3d' && !x) return out('demo')
   if (k === 'dekha' && !x && d.s.visits) return out('visit')
   if (k === 'khobor' && !x) return out('posts')
   if (k === 'khobor' && !z) { const p = d.posts.find(p => p.id === x); if (p) return out('post', p) }
