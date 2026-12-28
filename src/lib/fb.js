@@ -35,8 +35,8 @@ export async function sync(env) {
   try {
     const L = (await graph(c.page + '/posts', { access_token: await unlock(env, c.t), fields: 'id,message,created_time,permalink_url,full_picture', limit: '25' })).data || []
     const old = Object.fromEntries((await env.DB.prepare('SELECT id,raw,live,at,v FROM posts WHERE fb=1').all()).results.map(r => [r.id, r]))
-    let work = 0
-    for (const p of L) { const msg = p.message || '', o = old[p.id]; if (!msg.trim() && !p.full_picture) continue
+    let work = 0; const mine = new Set(await get(env, '_mine') || []) // সম্পত্তির পোস্ট সাইটে আগেই আছে, খবরে আবার আসে না
+    for (const p of L) { const msg = p.message || '', o = old[p.id]; if (mine.has(p.id) || (!msg.trim() && !p.full_picture)) continue
       if (o && o.raw === msg) continue; if (work++ >= 6) break // বাকিগুলো পরের বার
       const a = await read(env, msg), prev = o ? JSON.parse(o.v) : null; let img = prev?.img || ''
       if (!o && p.full_picture) try { const r = await fetch(p.full_picture), t = (r.headers.get('content-type') || '').split(';')[0], x = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' }[t]; if (r.ok && x) { const k = rnd(10) + '.' + x; await env.MEDIA.put(k, await r.arrayBuffer(), { metadata: { t } }); img = '/media/' + k } } catch (e) { console.log('img', e?.message) }
@@ -47,4 +47,14 @@ export async function sync(env) {
     await put(env, '_fbok', { at: new Date().toISOString(), ...out }).run()
   } catch (e) { out.err = String(e.message || e).slice(0, 200); out.code = e.fb; await put(env, '_fbok', { at: new Date().toISOString(), err: out.err, code: e.fb }).run() }
   return out
+}
+
+/** অ্যাডমিন নিজে বোতাম চাপলে পেজে পোস্ট হয়; নিজে থেকে কখনো নয় */
+export async function publish(env, site, { text, link, imgs }) {
+  const c = await get(env, '_fb'); if (!c) throw Object.assign(Error('পেজ যুক্ত নেই'), { off: 1 })
+  const token = await unlock(env, c.t), post = async (p, q) => { const r = await fetch(G + p, { method: 'POST', body: new URLSearchParams({ ...q, access_token: token }) }), j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw Object.assign(Error(j.error?.message || 'graph ' + r.status), { fb: j.error?.code || r.status }); return j }
+  let id; const url = link ? site + link : '', msg = text + (url && imgs.length && !text.includes(url) ? '\n\n' + url : '')
+  if (imgs.length) { const q = { message: msg }; let i = 0; for (const x of imgs) q[`attached_media[${i++}]`] = JSON.stringify({ media_fbid: (await post(c.page + '/photos', { url: site + x, published: 'false' })).id }); id = (await post(c.page + '/feed', q)).id }
+  else id = (await post(c.page + '/feed', { message: text, ...(url ? { link: url } : {}) })).id
+  await put(env, '_mine', [id, ...(await get(env, '_mine') || [])].slice(0, 200)).run(); return { id, url: 'https://www.facebook.com/' + id }
 }

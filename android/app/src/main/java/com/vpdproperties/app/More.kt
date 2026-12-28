@@ -44,7 +44,7 @@ fun Extra(s: Store, nav: Nav, page: String) {
         IconButton({ nav.page = null }, Modifier.statusBarsPadding().padding(8.dp).background(Color(0x990B1D28), Shape).testTag("back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t("ফিরে যান", "Back"), tint = Color.White) } }
     Column(Modifier.fillMaxSize().background(if (dark) Color(0xFF0B1D28) else MaterialTheme.colorScheme.background).statusBarsPadding().then(if (dark) Modifier else Modifier.navigationBarsPadding())) {
         IconButton({ nav.page = null }, Modifier.padding(start = 8.dp).testTag("back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t("ফিরে যান", "Back"), tint = if (dark) Color.White else MaterialTheme.colorScheme.onBackground) }
-        Box(Modifier.weight(1f)) { when (page) { "tour" -> Tour(); "paint" -> PaintRoom(); "around" -> Around(); "news" -> News(s); "ask" -> Question(s, nav); "visit" -> Visit(s); else -> Owner(s) } }
+        Box(Modifier.weight(1f)) { when (page) { "tour" -> Tour(); "paint" -> PaintRoom(); "around" -> Around(); "news" -> News(s); "ask" -> Question(s, nav); "visit" -> Visit(s); "props" -> Props(s); "want" -> Want(s, null); else -> Owner(s) } }
     }
 }
 

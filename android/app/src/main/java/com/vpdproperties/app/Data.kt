@@ -65,10 +65,24 @@ class Guide(o: JSONObject) {
 private val MB = listOf("জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর")
 private val ME = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 class Post(o: JSONObject) { val id: String = o.optString("id"); val title = o.optString("titleBn") to o.optString("titleEn"); val text = o.optString("bn") to o.optString("en"); val img: String = o.optString("img"); val link: String = o.optString("link") }
+/** কেনা বা ভাড়ার সম্পত্তি; নাম ও ধরন ওয়েবসাইটের src/lib/biz.js-এর সঙ্গে এক */
+class Prop(o: JSONObject) {
+    val id = o.optInt("id"); val kind: String = o.optString("kind"); val title = o.optString("titleBn") to o.optString("titleEn"); val area = o.optString("areaBn") to o.optString("areaEn"); val text = o.optString("textBn") to o.optString("textEn")
+    val price = o.optString("price").toDoubleOrNull() ?: 0.0; val nego = o.optString("nego") == "1"; val partner = o.optString("deal") == "partner"; val status: String = o.optString("status").ifEmpty { "open" }
+    val imgs = o.optJSONArray("imgs").let { a -> List(a?.length() ?: 0) { a!!.getString(it) } }; val feats = o.optJSONArray("feats").let { a -> List(a?.length() ?: 0) { a!!.getString(it) } }.mapNotNull { FEAT[it]?.now() }
+    private val size: String = o.optString("size"); private val katha: String = o.optString("katha"); private val beds: String = o.optString("beds"); private val left: String = o.optString("left")
+    val line get() = listOf(if (size.isEmpty()) "" else bn(size) + t(" বর্গফুট", " sq ft"), if (katha.isEmpty()) "" else bn(katha) + t(" কাঠা", " katha"), if (beds.isEmpty()) "" else bn(beds) + t(" শোবার ঘর", " bed"), if (kind == "share" && left.isNotEmpty()) t("খালি শেয়ার ", "Shares left ") + bn(left) else "").filter { it.isNotEmpty() }.joinToString(", ")
+    val cost get() = if (price <= 0) t("দাম জানতে কল করুন", "Call for the price") else (if (price < 1e5) t(num(price) + " টাকা", "Tk " + num(price)) else money(price)) + if (kind == "rent") t(" মাসে", " a month") else ""
+    val facts = listOf(("বাথরুম" to "Bathrooms") to "baths", ("কত তলায়" to "Floor") to "floor", ("ভবন কত তলা" to "Floors in building") to "floors", ("সামনের রাস্তা (ফুট)" to "Road in front (ft)") to "road", ("কবে তৈরি" to "Built") to "year").map { it.first to o.optString(it.second) }.filter { it.second.isNotEmpty() }
+    val link get() = SITE + (if (Lang.en) "/en" else "") + "/bikri/$id/"
+}
+val KIND = linkedMapOf("share" to ("ল্যান্ড শেয়ার" to "Land share"), "new" to ("নতুন ফ্ল্যাট" to "New flat"), "old" to ("পুরাতন ফ্ল্যাট" to "Used flat"), "house" to ("বাড়ি" to "House"), "land" to ("জমি" to "Land"), "shop" to ("দোকান ও অফিস" to "Shop or office"), "rent" to ("ভাড়া" to "For rent"))
+private val FEAT = mapOf("lift" to ("লিফট" to "Lift"), "park" to ("গাড়ি রাখার জায়গা" to "Car parking"), "gen" to ("জেনারেটর" to "Generator"), "gas" to ("লাইনের গ্যাস" to "Piped gas"), "guard" to ("দারোয়ান" to "Security guard"), "cctv" to ("সিসি ক্যামেরা" to "CCTV"), "roof" to ("ছাদ ব্যবহার" to "Rooftop access"), "corner" to ("কর্নার প্লট" to "Corner plot"), "loan" to ("ব্যাংকঋণে নেওয়া যাবে" to "Bank loan possible"), "ready" to ("এখনই ওঠা যাবে" to "Ready to move in"))
 class Help(a: JSONArray) { val q = a.getString(0) to a.getString(1); val a = a.getString(2) to a.getString(3); val keys = a.getString(5).split(" ") }
 fun dayText(d: String): String { val p = d.split("-").map { it.toIntOrNull() ?: 1 }; return if (p.size < 3) "" else if (Lang.en) "${p[2]} ${ME[p[1] - 1]} ${p[0]}" else bn("${p[2]} ${MB[p[1] - 1]} ${p[0]}") }
 fun dayName(d: String): String { val p = d.split("-").map { it.toInt() }; val w = java.util.GregorianCalendar(p[0], p[1] - 1, p[2]).get(java.util.Calendar.DAY_OF_WEEK) - 1; return t(listOf("রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি")[w] + " " + bn(p[2]) + " " + MB[p[1] - 1], listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")[w] + " " + p[2] + " " + ME[p[1] - 1].take(3)) }
 class Site(o: JSONObject) {
+    val props = o.optJSONArray("props").let { a -> List(a?.length() ?: 0) { Prop(a!!.getJSONObject(it)) } }.filter { it.kind in KIND }.sortedBy { it.status == "sold" }
     val posts = o.optJSONArray("posts").let { a -> List(a?.length() ?: 0) { Post(a!!.getJSONObject(it)) } }
     val phone: String = o.optString("phone"); val phoneShow get() = bn(phone.take(5) + "-" + phone.drop(5))
     val address = o.getJSONArray("address").pair(); val notice = o.optJSONArray("notice")?.pair() ?: ("" to ""); val facebook: String = o.optString("facebook")

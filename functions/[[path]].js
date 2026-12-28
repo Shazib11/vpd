@@ -1,6 +1,7 @@
 import { load } from '../src/lib/store.js'
 import { page, sitemap } from '../src/lib/render.js'
 import { AREAS } from '../src/lib/text.js'
+import { KINDS } from '../src/lib/biz.js'
 const H = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN', 'strict-transport-security': 'max-age=31536000' }
 export async function onRequestGet({ request, env, params, next }) {
   const u = new URL(request.url), a = params.path || [], file = a[a.length - 1] || ''
@@ -18,6 +19,10 @@ export async function onRequestGet({ request, env, params, next }) {
   if (k === 'khobor' && !z) { const p = d.posts.find(p => p.id === x); if (p) return out('post', p) }
   if (k === 'project' && !z) { const p = d.projects.find(p => String(p.id) === x); if (p) return out('project', p) }
   if (k === 'share' && !z) { const r = AREAS.find(r => r[0] === x); if (r) return out('sharea', r) }
+  if (k === 'chai' && !x) return out('want')
+  if (k === 'bikri-korun' && !x) return out('sell')
+  if (k === 'bikri' && !z) { if (!x || KINDS[x]) return out('props', { kind: x || '' }); const p = d.props.find(p => String(p.id) === x); if (p) return out('prop', p) }
+  if (k === 'boost' && x && !z) { const p = d.props.find(p => String(p.id) === x), j = /^p\d+$/.test(x) && d.projects.find(p => 'p' + p.id === x), g = d.pages.find(p => p.slug === x); if (p || j || g) return out('boost', { key: x, prop: p, proj: j || null, page: g }) }
   if (k === 'guide' && !x) return out('guides')
   if (k === 'guide' && !z) { const g = d.guides.find(g => g.slug === x); if (g && (!en || g.en)) return out('guide', g) }
   if (k === 'elaka' && !z) { const r = AREAS.find(r => r[0] === x); if (r) return out('area', r) }
