@@ -1,5 +1,5 @@
 import { AREAS, DEF } from './text.js'
-import { pubProp, cost, schedule } from './biz.js'
+import { pubProp, cost, pubCost, schedule } from './biz.js'
 import { pub3 } from './d3.js'
 import GUIDES from '../../content/guides.json'
 const FIRST = 5 // শুরুতে একসঙ্গে যতগুলো লেখা থাকে, তারপর দিনে একটি
@@ -9,7 +9,7 @@ let memo = null, at = 0
 /** প্রজেক্টের ভেতরের হিসাব বাইরে যায় না; অ্যাডমিন যা দেখাতে বলেছেন শুধু সেটুকু যায় */
 function pubProject(p, day) {
   const { c, b, sched, showCost, showPay, showB, show3, onlyPrice, pr, d3, src, memo, stage, ...o } = p, k = c && (showCost || showPay) ? cost(c) : null
-  if (showCost && k) o.cost = { land: Math.round((k.land + k.reg) / k.n), con: Math.round((k.con + k.lump + k.cont) / k.n), fee: k.fee, share: k.share, psf: Math.round(k.psf), size: k.v.size, n: k.n }; if (o.cost && onlyPrice) o.cost.land = o.cost.con = o.cost.fee = 0
+  if (showCost && k) o.cost = pubCost(p)
   if (showPay && k) o.pay = schedule(k.share, sched, day)
   if (showB && b) o.b = { ...b, floors: b.floors || c?.floors, units: b.units || c?.units }
   if (show3) o.d = pub3(p)

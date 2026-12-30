@@ -1,17 +1,18 @@
 // লেখা থেকে ৩ডি প্রজেক্ট: লেখা পড়া (parse), মাপ ঠিক করা (shape), কোন দিনে কতটুকু কাজ (phase)
 // সার্ভার, অ্যাডমিন আর ৩ডি দৃশ্য (tools/3d) তিনটিই এখান থেকে নেয়। মাপ মিটারে, লেখা ফুটে।
 import { AREAS } from './text.js'
+import { ROOF, roofs } from './biz.js'
 export const FT = .3048, SFT = .092903, KATHA = 720
 const BN = '০১২৩৪৫৬৭৮৯', en = s => String(s ?? '').replace(/[০-৯]/g, d => BN.indexOf(d)), n = x => { const v = parseFloat(en(x).replace(/,/g, '')); return isFinite(v) && v > 0 ? v : 0 }
 export const ROOM = { living: ['বসার ঘর', 'Living'], dining: ['খাবার ঘর', 'Dining'], kitchen: ['রান্নাঘর', 'Kitchen'], bed: ['শোবার ঘর', 'Bedroom'], master: ['মাস্টার বেড', 'Master bed'], bath: ['বাথরুম', 'Bath'], foyer: ['প্রবেশ', 'Entry'], corr: ['করিডর', 'Passage'], store: ['স্টোর', 'Store'], pray: ['নামাজের জায়গা', 'Prayer space'] }
 export const RAIL = { glass: ['কাচের', 'Glass'], steel: ['লোহার', 'Steel'], wall: ['দেয়াল', 'Solid'] }
 export const IMG = { land: 'জমির ছবি', top: 'উপর থেকে জমি (ম্যাপ বা ড্রোন)', front: 'ভবনের ছবি বা নকশা', plan: 'ফ্ল্যাটের নকশা', draw: 'প্রকৌশলীর আঁকা পাতা', other: 'অন্য' }
 /** অ্যাডমিন যা রাখে ও বাইরে যা যায়; আসল লেখা (src) কখনো বাইরে যায় না */
-export const KEYS = { w: 6, l: 6, road: 6, corner: 1, face: 2, beds: 2, baths: 2, balc: 2, base: 1, rail: 5, rooms: 700, map: 60, pf: 1, hid: 1 }
+export const KEYS = { w: 6, l: 6, road: 6, roadB: 6, roadL: 6, roadR: 6, corner: 1, face: 2, beds: 2, baths: 2, balc: 2, base: 1, rail: 5, rooms: 700, map: 60, pf: 1, hid: 1 }
 
 /** বাংলা, ইংরেজি বা মেশানো লেখা থেকে তথ্য। শুধু যা লেখা আছে তা-ই ফেরত দেয় */
 export function parse(src) {
-  const s = ' ' + en(src).replace(/(\d),(?=\d)/g, '$1').replace(/[×✕]|(?<=\d)\s*[*]\s*(?=\d)/g, 'x').replace(/য়/g, 'য়').replace(/ড়/g, 'ড়') + ' ', o = { c: {}, b: {}, d3: {}, sched: {} }
+  let s = ' ' + en(src).replace(/(\d),(?=\d)/g, '$1').replace(/[×✕]|(?<=\d)\s*[*]\s*(?=\d)/g, 'x').replace(/য়/g, 'য়').replace(/ড়/g, 'ড়') + ' ', o = { c: {}, b: {}, d3: {}, sched: {} }
   const g = (...R) => { for (const r of R) { const m = s.match(r); if (m) { const v = n(m[1]); if (v) return v } } return 0 }, has = r => r.test(s), NOT = '(?!\\s*(?:না|নেই|নাই|হবে না|থাকবে না|lagbe na|nai|hobe na|thakbe na))'
   const yes = r => new RegExp('(?:' + r + ')(?:ও|টা|টি)?' + NOT, 'i').test(s), U = '(?:ফুট|ফিট|feet|foot|fit|fut|ft|\')', F = '(?:তলা|তালা|tola|tala|storey|storied|stories|story|floors?)', D = '(\\d+(?:\\.\\d+)?)'
   // নাম
@@ -27,9 +28,12 @@ export function parse(src) {
   let rest = s; const rooms = []; for (const q of s.matchAll(new RegExp('(' + RN.map(r => r[1]).join('|') + ')(?:\\s*(?:room|রুম|ঘর))?\\s*(?:-?\\s*\\d\\s*(?=[:=(–-]))?\\s*[:=\\-–(]?\\s*' + X, 'gi'))) { const t = RN.find(r => new RegExp('^(?:' + r[1] + ')$', 'i').test(q[1].trim()))?.[0], a = n(q[2]), b = n(q[3]); if (t && a >= 3 && b >= 3 && a <= 60 && b <= 60) { rooms.push(`${t} ${a}x${b}`); rest = rest.replace(q[0], ' ') } }
   if (rooms.length > 1) o.d3.rooms = rooms.join('\n')
   for (const q of rest.matchAll(new RegExp(X, 'gi'))) { const a = n(q[1]), b = n(q[2]); if (a >= 18 && b >= 18 && a <= 400 && b <= 400) { o.d3.w = a; o.d3.l = b; break } }
-  m = rest.match(new RegExp('(?:চওড়া|প্রস্থ|সামনে|chowra|width|front)\\s*[:=]?\\s*' + D + '\\s*' + U, 'i')); if (m && !o.d3.w && n(m[1]) >= 18) o.d3.w = n(m[1]); m = rest.match(new RegExp('(?:লম্বা|দৈর্ঘ্য|গভীর|lomba|length|depth)\\s*[:=]?\\s*' + D + '\\s*' + U, 'i')); if (m && !o.d3.l && n(m[1]) >= 18) o.d3.l = n(m[1])
-  const RD = '(?:রাস্তা|রোড|road|rasta|rastar)'; o.d3.road = g(new RegExp(D + '\\s*' + U + '?\\s*(?:চওড়া|প্রশস্ত|wide|chowra|er)?\\s*(?:মেইন|main|পাকা|সামনের)?\\s*' + RD, 'i'), new RegExp(RD + '\\s*(?:চওড়া|width)?\\s*[:=]?\\s*' + D + '\\s*' + U, 'i')); if (o.d3.road > 200) o.d3.road = 0
-  if (yes('কর্নার|কর্ণার|corner|korner')) o.d3.corner = '1'
+  m = rest.match(new RegExp('(?:চওড়া|প্রস্থ|সামনে|chowra|width|front)\\s*[:=]?\\s*' + D + '\\s*' + U + '(?!\\s*(?:চওড়া\\s*|wide\\s*)?(?:রাস্তা|রোড|road|rasta))', 'i')); if (m && !o.d3.w && n(m[1]) >= 18) o.d3.w = n(m[1]); m = rest.match(new RegExp('(?:লম্বা|দৈর্ঘ্য|গভীর|lomba|length|depth)\\s*[:=]?\\s*' + D + '\\s*' + U, 'i')); if (m && !o.d3.l && n(m[1]) >= 18) o.d3.l = n(m[1])
+  // পেছনে, ডানে, বামে রাস্তা
+  for (const [k, w] of [['roadB', 'পিছনে|পেছনে|পিছনের|পেছনের|pisone|pichone|pechone|back(?:side)?|rear'], ['roadR', 'ডানে|ডান\\s*(?:পাশে|দিকে)|dane|dan\\s*(?:pashe|dike)|right(?:\\s*side)?'], ['roadL', 'বামে|বাম\\s*(?:পাশে|দিকে)|বাঁয়ে|bame|bam\\s*(?:pashe|dike)|left(?:\\s*side)?']]) { const q = rest.match(new RegExp('(?:' + w + ')(?:ও|o)?\\s*[:=]?\\s*' + D + '\\s*' + U + '?(?:\\s*(?:চওড়া|wide|er|এর))?(?:\\s*(?:রাস্তা|রোড|road|rasta))?', 'i')); if (q && n(q[1]) >= 4 && n(q[1]) <= 200) { o.d3[k] = n(q[1]); rest = rest.replace(q[0], ' ') } }
+  { const q = rest.match(new RegExp('(?:সামনে|সামনের|samne|front)\\s*[:=]?\\s*' + D + '\\s*' + U + '?\\s*(?:চওড়া|wide)?\\s*(?:রাস্তা|রোড|road|rasta)', 'i')); if (q) o.d3.road = n(q[1]) }
+  const s0 = s; s = rest; const RD = '(?:রাস্তা|রোড|road|rasta|rastar)'; o.d3.road ||= g(new RegExp(D + '\\s*' + U + '?\\s*(?:চওড়া|প্রশস্ত|wide|chowra|er)?\\s*(?:মেইন|main|পাকা|সামনের)?\\s*' + RD, 'i'), new RegExp(RD + '\\s*(?:চওড়া|width)?\\s*[:=]?\\s*' + D + '\\s*' + U, 'i')); if (o.d3.road > 200) o.d3.road = 0
+  s = s0; if (yes('কর্নার|কর্ণার|corner|korner') && !o.d3.roadL && !o.d3.roadR) o.d3.roadR = o.d3.road ? Math.round(o.d3.road * .8) : 16
   for (const [k, r] of [['se', 'দক্ষিণ[\\s-]*পূর্ব|south[\\s-]*east'], ['sw', 'দক্ষিণ[\\s-]*পশ্চিম|south[\\s-]*west'], ['s', 'দক্ষিণ|south|dokkhin|dokhin'], ['n', 'উত্তর|north|uttor'], ['e', 'পূর্ব|east|purbo'], ['w', 'পশ্চিম|west|poschim']]) if (new RegExp('(?:' + r + ')\\s*(?:মুখী|মুখি|মুখো|মুখ|দিক|facing|face|mukhi|muki)', 'i').test(s)) { o.d3.face = k; break }
   // ভবন: "G+8" মানে নিচতলা ও ৮ তলা; "৯ তলা" মানে নিচতলা ধরে ৯
   const gp = g(/(?:g|জি)\s*\+\s*(\d+)/i, new RegExp('নিচ\\s*তলা\\s*(?:\\+|ও|এবং|বাদে)\\s*(\\d+)', 'i')), ft = g(new RegExp('(\\d+)\\s*(?:টি\\s*)?' + F + '(?!\\s*(?:উপরে|ও\\s*\\d))', 'i')); if (gp) o.c.floors = gp; else if (ft > 1) o.c.floors = ft - 1
@@ -39,7 +43,7 @@ export function parse(src) {
   o.b.lifts = g(/(\d)\s*(?:টি|টা|ta|ti)?\s*(?:লিফট|lift|elevator)/i) || (yes('লিফট|lift') ? 1 : 0)
   if (yes('বেজমেন্ট|বেসমেন্ট|basement')) o.d3.base = '1'
   if (yes('দোকান|শপ|shops?\\b|dokan|মার্কেট')) o.b.ground = 'shop'; else if (yes('পার্কিং|গ্যারেজ|গাড়ি রাখার|parking|garage')) o.b.ground = 'park'
-  if (yes('সুইমিং|swimming|\\bpool')) o.b.roof = 'pool'; else if (yes('কমিউনিটি|community|হল\\s*রুম')) o.b.roof = 'hall'; else if (yes('ছাদ\\s*বাগান|ছাদে\\s*বাগান|roof(?:top)?\\s*garden|chad\\s*bagan|chade\\s*bagan')) o.b.roof = 'garden'
+  const rf = [['garden', '(?:ছাদ|ছাদে)\\s*বাগান|বাগান|garden|bagan'], ['pool', 'সুইমিং|swimming|swiming|\\bpool'], ['hall', 'কমিউনিটি|community|হল\\s*রুম'], ['seat', 'বসার\\s*জায়গা|seating|sitting'], ['bbq', 'বারবিকিউ|bbq|barbe[cq]ue'], ['gym', 'জিম|\\bgym'], ['play', 'খেলার\\s*জায়গা|play\\s*(?:area|zone|ground)|khelar'], ['pray', 'নামাজের\\s*জায়গা|prayer\\s*(?:space|area)|namaz'], ['wash', 'কাপড়\\s*শুকা|drying'], ['solar', 'সোলার|solar']].filter(([, r]) => yes(r.replace(/য়/g, 'য়').replace(/ড়/g, 'ড়'))).map(x => x[0]); if (rf.length) o.b.roof = rf.join(',')
   if (has(/লাল\s*ইট|ইটের|brick|lal\s*it/i)) o.b.col = 'brick'; else if (has(/কাঠের|বাদামি|wood|badami|brown/i)) o.b.col = 'wood'; else if (has(/ধূসর|ছাই|gr[ae]y/i)) o.b.col = 'grey'; else if (has(/সবুজ(?:াভ)?\s*(?:রং|রঙ)|green\s*colou?r/i)) o.b.col = 'green'; else if (has(/সাদা|white|shada|sada/i)) o.b.col = 'white'
   if (has(/(?:কাচ|কাঁচ|গ্লাস|glass|kach)(?:ের|er)?\s*(?:বারান্দা|রেলিং|ব্যালকনি|railing|balcon|baranda)/i)) o.d3.rail = 'glass'
   // টাকা
@@ -48,7 +52,7 @@ export function parse(src) {
   o.c.fee = mon('(?:সার্ভিস(?:\\s*চার্জ)?|সেবা|service(?:\\s*charge)?)'); if (o.c.fee > 500) o.c.fee /= 1e5
   o.c.rate = g(new RegExp('(?:নির্মাণ|নির্মাণ খরচ|construction(?:\\s*cost)?|nirman)\\s*(?:খরচ|khoroch|cost)?\\s*(?:প্রতি\\s*(?:বর্গ\\s*ফুট|স্কয়ার\\s*ফিট)|per\\s*(?:sqft|sft))?\\s*[:=]?\\s*(\\d{4,5})', 'i'))
   o.sched.down = g(/(?:ডাউন\s*পেমেন্ট|down\s*payment|প্রথম\s*কিস্তি)\s*[:=]?\s*(\d+)\s*(?:%|শতাংশ|ভাগ|percent)/i); o.sched.months = g(/(\d+)\s*(?:টি|টা|ta|ti)?\s*(?:মাস(?:ে|ের)?|mas(?:er|e)?|months?|মাসিক)\s*(?:কিস্তি|kisti|instal)?/i, /(\d+)\s*(?:টি|টা|ta|ti)?\s*(?:কিস্তি|kisti|instal)/i); if (o.sched.months > 120) o.sched.months = 0
-  const fe = []; for (const [r, b, e] of [['জেনারেটর|generator', 'জেনারেটর', 'Generator'], ['সিসি\\s*(?:ক্যামেরা|টিভি)|cc\\s*(?:tv|camera)', 'সিসি ক্যামেরা', 'CCTV'], ['ইন্টারকম|intercom', 'ইন্টারকম', 'Intercom'], ['জিম|gym', 'জিম', 'Gym'], ['সোলার|solar', 'সোলার প্যানেল', 'Solar panels'], ['দারোয়ান|গার্ড|guard|security', 'সার্বক্ষণিক নিরাপত্তা', 'Security guard'], ['নামাজ|prayer|namaz', 'নামাজের জায়গা', 'Prayer space'], ['ফায়ার|অগ্নি|fire', 'আগুন নেভানোর ব্যবস্থা', 'Fire safety'], ['খেলার জায়গা|play\\s*(?:area|zone|ground)', 'বাচ্চাদের খেলার জায়গা', 'Children’s play area']]) if (yes(r.replace(/য়/g, 'য়'))) fe.push([b, e])
+  const fe = []; for (const [r, b, e] of [['জেনারেটর|generator', 'জেনারেটর', 'Generator'], ['সিসি\\s*(?:ক্যামেরা|টিভি)|cc\\s*(?:tv|camera)', 'সিসি ক্যামেরা', 'CCTV'], ['ইন্টারকম|intercom', 'ইন্টারকম', 'Intercom'], ['দারোয়ান|গার্ড|guard|security', 'সার্বক্ষণিক নিরাপত্তা', 'Security guard'], ['ফায়ার|অগ্নি|fire', 'আগুন নেভানোর ব্যবস্থা', 'Fire safety'], ]) if (yes(r.replace(/য়/g, 'য়'))) fe.push([b, e])
   if (fe.length) { o.featBn = fe.map(x => x[0]).join('\n'); o.featEn = fe.map(x => x[1]).join('\n') }
   for (const q of ['c', 'b', 'd3', 'sched']) for (const k in o[q]) if (!o[q][k]) delete o[q][k]; else o[q][k] = String(o[q][k])
   return o
@@ -84,7 +88,22 @@ export function shape(d) {
   const { c, r, W, D, over } = best, fw = W / c, fd = (D - st) / r, F = []
   for (let i = 0; i < units; i++) { const back = r === 2 && i >= c, k = back ? i - c : i, last = back && units % 2 && c > 1; F.push({ i, u: String.fromCharCode(65 + i), x: -W / 2 + k * fw + (last ? fw / 2 * (c - (units - c)) : 0), z: back ? -D / 2 : D / 2, back, w: fw, d: fd, L: !last && k === 0, R: !last && k === c - 1 }) }
   const cz = r === 1 ? -D / 2 + st / 2 : 0 // সিঁড়ি ও লিফটের ফালি
-  return { w, l, katha: katha || Math.round(w * l / KATHA * 10) / 10, pw, pl, road, floors, units, size, c, r, W, D, fw, fd, st, cz, F, over, cover: Math.round(W * D / (pw * pl) * 100), bz: (1.7 - 1.2) / -2, fh: 3.05, gh: 3.6, nb: d.balc === undefined || d.balc === '' ? 2 : clamp(+d.balc || 0, 0, 4), rooms: rooms(d, fw, fd) }
+  const rr = N('roadR') || (d.corner === '1' && !N('roadL') ? road / FT * .8 : 0), rd = { f: road, b: clamp(N('roadB'), 0, 100) * FT, l: clamp(N('roadL'), 0, 100) * FT, r: clamp(rr, 0, 100) * FT }
+  return { rd, w, l, katha: katha || Math.round(w * l / KATHA * 10) / 10, pw, pl, road, floors, units, size, c, r, W, D, fw, fd, st, cz, F, over, cover: Math.round(W * D / (pw * pl) * 100), bz: (1.7 - 1.2) / -2, fh: 3.05, gh: 3.6, nb: d.balc === undefined || d.balc === '' ? 2 : clamp(+d.balc || 0, 0, 4), rooms: rooms(d, fw, fd) }
+}
+/** ঘর খুব সরু হয়ে যাচ্ছে কি না */
+export const tight = s => s.rooms.some(r => /bed|master|living/.test(r.t) && Math.min(r.w, r.h) < 2.35)
+/** লেখার সময়ই বলা: এই জমিতে প্রতি তলায় এতগুলো ফ্ল্যাট হলে সবচেয়ে বড় কত বর্গফুট ধরে। max = কোনোমতে, good = চারপাশ খোলা রেখে */
+export function fits(d) {
+  const t = (size, units = d.units) => shape({ ...d, size, units }), big = u => { let max = 0, good = 0; for (let z = 300; z <= 6000; z += 10) { const s = t(z, u); if (s.over) { if (z - max > 200) break; continue } max = z; if (s.cover <= 62) good = z } return { max, good } }, u = clamp(Math.round(n(d.units)) || 2, 1, 8), size = n(d.size), me = big(u), s = size ? t(size) : null
+  return { ...me, u, size, ok: !s || !s.over, cover: s?.cover || 0, tight: s ? tight(s) : false, less: size && s.over ? [...Array(u - 1)].map((_, i) => u - 1 - i).find(q => !t(size, q).over) || 0 : 0 }
+}
+/** ছাদের কোন অংশে কী: জায়গা অনুযায়ী ভাগ। small = আঁটছে না */
+export function roofPlan(s, x) {
+  const L = roofs(x).map(k => ({ k, w: ROOF[k][2] })).sort((a, b) => b.w - a.w), e = .45, b = s.D / 2 - e, a = s.W / 2 - e, Z = [{ z0: s.cz + s.st / 2 + e, z1: b, L: [] }], out = [], small = []; if (s.r === 2) Z.push({ z0: -b, z1: s.cz - s.st / 2 - e, L: [] })
+  for (const i of L) { const z = i.k === 'solar' || i.k === 'wash' ? Z.at(-1) : Z.reduce((p, q) => (q.L.reduce((m, y) => m + y.w, 0) < p.L.reduce((m, y) => m + y.w, 0) ? q : p)); z.L.push(i) }
+  const cut = (Q, x0, x1, z0, z1) => { if (!Q.length) return; if (Q.length === 1) { const c = { k: Q[0].k, x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0 - .3, d: z1 - z0 - .3 }; return void (Math.min(c.w, c.d) < 1.9 ? small : out).push(c) } const T = Q.reduce((m, y) => m + y.w, 0); let h = 0, i = 0; while (i < Q.length - 1 && (i === 0 || h + Q[i].w <= T / 2 + .01)) h += Q[i++].w; const f = h / T; if (x1 - x0 >= z1 - z0) { const m = x0 + (x1 - x0) * f; cut(Q.slice(0, i), x0, m, z0, z1); cut(Q.slice(i), m, x1, z0, z1) } else { const m = z1 - (z1 - z0) * f; cut(Q.slice(0, i), x0, x1, m, z1); cut(Q.slice(i), x0, x1, z0, m) } }
+  for (const z of Z) cut(z.L, -a, a, z.z0, z.z1); return { cells: out, small: small.map(c => c.k) }
 }
 /** বারান্দা কোন ঘরের সামনে */
 export const balcs = s => s.rooms.filter(r => r.r === 0).sort((a, b) => (b.t === 'living') - (a.t === 'living') || (b.t === 'master') - (a.t === 'master')).slice(0, s.nb)
@@ -137,7 +156,7 @@ export function pub3(p, x) {
 }
 /** নমুনা পাতা /3d/ */
 export const DEMO = `প্রজেক্টের নাম: নমুনা ভবন
-৫ কাঠা জমি, ৪৫ x ৮০ ফুট, সামনে ২৫ ফুট রাস্তা, দক্ষিণমুখী, কর্নার প্লট
+৫ কাঠা জমি, ৪৫ x ৮০ ফুট, সামনে ২৫ ফুট রাস্তা, দক্ষিণমুখী, ডানে ২০ ফুট রাস্তা
 ৯ তলা ভবন, প্রতি তলায় ২টি ফ্ল্যাট, ১২৫০ বর্গফুট, ৩ বেড ৩ বাথ ২ বারান্দা
-নিচতলায় পার্কিং, ছাদে বাগান, ২টি লিফট, জেনারেটর, সিসি ক্যামেরা
-প্রতি কাঠা ৬০ লাখ, নির্মাণ খরচ ২৮০০ টাকা, বুকিং ৫ লাখ, ৩০ মাসে কিস্তি`
+নিচতলায় পার্কিং, ছাদে বাগান, সুইমিং পুল, বসার জায়গা, বারবিকিউ, বাচ্চাদের খেলার জায়গা, সোলার, ২টি লিফট, জেনারেটর, সিসি ক্যামেরা
+প্রতি কাঠা ৬০ লাখ, নির্মাণ খরচ ২৬০০ টাকা, বুকিং ৫ লাখ, ৩০ মাসে কিস্তি`

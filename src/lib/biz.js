@@ -13,7 +13,7 @@ export const pubProp = r => { const o = { id: r.id, date: r.date, deal: r.deal =
 
 const N = x => { const n = parseFloat(String(x ?? '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g, '')); return isFinite(n) && n >= 0 ? n : 0 }
 /** প্রজেক্টের খরচ। শুরুর সংখ্যাগুলো উদাহরণ, নিজের দর বসাতে হয় */
-export const COST0 = { katha: 5, kprice: 60, reg: 10, floors: 8, units: 2, size: 1200, extra: 0, rate: 2800, design: 5, lift: 35, util: 15, other: 0, cont: 5, fee: 0, owner: 0, step: 0 }
+export const COST0 = { katha: 5, kprice: 60, reg: 10, floors: 8, units: 2, size: 1200, extra: 0, rate: 2600, design: 5, lift: 35, util: 15, other: 0, cont: 5, fee: 0, owner: 0, step: 0 }
 export const COSTK = Object.keys(COST0)
 export function cost(c) {
   const v = {}; for (const k of COSTK) v[k] = c && c[k] !== undefined && c[k] !== '' ? N(c[k]) : COST0[k]
@@ -23,12 +23,18 @@ export function cost(c) {
   const total = land + reg + con + lump + cont, share = Math.ceil((total / n + v.fee * 1e5) / 1000) * 1000
   return { v, all, n, land, reg, area, con, lump, cont, total, fee: v.fee * 1e5, share, psf: v.size ? share / v.size : 0 }
 }
-/** লাভ লোকসান। mode: pct = খরচের উপর শতাংশ, tk = প্রতি শেয়ারে লাখ, psf = প্রতি বর্গফুটে টাকা। sell দিলে সেটিই বিক্রির দাম।
+/** লাভ লোকসান। mode: two = জমির কেনা দামের উপর lp% আর নির্মাণের সব খরচের উপর bp%, pct = খরচের উপর শতাংশ, tk = প্রতি শেয়ারে লাখ, psf = প্রতি বর্গফুটে টাকা। sell দিলে সেটিই বিক্রির দাম।
  * অবিক্রীত শেয়ারের খরচও নিজের ঘাড়ে ধরা হয় */
-export const PR0 = { mode: 'pct', val: '', sell: '', ads: '' }
+export const PR0 = { mode: 'two', lp: '30', bp: '10', val: '', sell: '', ads: '' }
 export function profit(c, r = {}) {
-  const k = cost({ ...c, fee: 0 }), base = k.total + N(r.ads) * 1e5, each = base / k.n, val = N(r.val), want = r.mode === 'psf' ? k.v.size * val : r.mode === 'tk' ? val * 1e5 : each * val / 100, sell = N(r.sell) > 0 ? Math.round(N(r.sell) * 1e5) : Math.ceil((each + want) / 1000 - 1e-6) * 1000
-  return { k, base, each, cpsf: each / k.v.size, sell, spsf: sell / k.v.size, one: sell - each, pct: (sell - each) / each * 100, net: sell * k.n - base, even: sell > 0 ? Math.ceil(base / sell - 1e-9) : 0, at: m => ({ m, in: m * sell, net: m * sell - base }), fee: Math.max(0, (sell - k.total / k.n - 1) / 1e5) }
+  const k = cost({ ...c, fee: 0 }), base = k.total + N(r.ads) * 1e5, each = base / k.n, val = N(r.val), build = k.con + k.lump + k.cont, lp = N(r.lp) / 100, bp = N(r.bp) / 100, want = r.mode === 'two' ? (k.land * lp + build * bp) / k.n : r.mode === 'psf' ? k.v.size * val : r.mode === 'tk' ? val * 1e5 : each * val / 100, sell = N(r.sell) > 0 ? Math.round(N(r.sell) * 1e5) : Math.ceil((each + want) / 1000 - 1e-6) * 1000
+  const landSell = (k.land * (1 + lp) + k.reg) / k.n, two = r.mode === 'two' ? { landCost: (k.land + k.reg) / k.n, landSell, buildCost: (build + N(r.ads) * 1e5) / k.n, buildSell: sell - landSell, kat: k.v.kprice * (1 + lp), psf: k.v.rate * (1 + bp), even: Math.ceil((k.land + k.reg) / landSell - 1e-9), at: m => m * landSell - k.land - k.reg } : null
+  return { two, k, base, each, cpsf: each / k.v.size, sell, spsf: sell / k.v.size, one: sell - each, pct: (sell - each) / each * 100, net: sell * k.n - base, even: sell > 0 ? Math.ceil(base / sell - 1e-9) : 0, at: m => ({ m, in: m * sell, net: m * sell - base }), fee: Math.max(0, (sell - k.total / k.n - 1) / 1e5) }
+}
+/** সাইটে শেয়ারের যে দাম দেখা যায়; লাভের অঙ্ক বা শতাংশ এখানে আসে না। onlyPrice হলে ভাগও আসে না */
+export function pubCost(p) {
+  const k = cost(p.c), z = p.pr?.mode === 'two' ? profit(p.c, p.pr).two : null, o = z ? { land: Math.round(z.landSell / 1000) * 1000, con: 0, fee: 0 } : { land: Math.round((k.land + k.reg) / k.n), con: Math.round((k.con + k.lump + k.cont) / k.n), fee: k.fee }; if (z) o.con = k.share - o.land; if (p.onlyPrice || o.con < 0) o.land = o.con = o.fee = 0
+  return { ...o, share: k.share, psf: Math.round(k.psf), size: k.v.size, n: k.n }
 }
 /** তলা অনুযায়ী দাম: উপরের তলায় বাড়তি যোগ হয়, মোট একই থাকে */
 export const flatPrice = (k, floor) => Math.round((k.share + (floor - (k.v.floors + 1) / 2) * k.v.step * 1000) / 1000) * 1000
@@ -44,8 +50,13 @@ export function schedule(share, p, day) {
   L.push({ bn: 'ফ্ল্যাট বুঝে নেওয়ার সময়', en: 'At handover', date: plus(d0, months + 2), amount: hand }); return L.filter(x => x.amount > 0)
 }
 
+/** ছাদে যা রাখা যায়: নাম, English, কত জায়গা লাগে। একসঙ্গে কয়েকটি, কমা দিয়ে */
+export const ROOF = { garden: ['ছাদবাগান', 'Rooftop garden', 2], pool: ['সুইমিং পুল', 'Swimming pool', 2], hall: ['কমিউনিটি রুম', 'Community room', 2], seat: ['বসার জায়গা', 'Seating area', 1], bbq: ['বারবিকিউ', 'Barbecue', 1], gym: ['জিম', 'Gym', 1.2], play: ['বাচ্চাদের খেলার জায়গা', 'Children’s play area', 1.2], pray: ['নামাজের জায়গা', 'Prayer space', 1], wash: ['কাপড় শুকানোর জায়গা', 'Drying area', 1], solar: ['সোলার প্যানেল', 'Solar panels', 1] }
+export const roofs = x => [...new Set(String(x || '').split(','))].filter(k => Object.hasOwn(ROOF, k))
+/** ভবনে আর যা থাকতে পারে, এক চাপে বেছে নেওয়ার জন্য */
+export const EXTRA = [['জেনারেটর', 'Generator'], ['সিসি ক্যামেরা', 'CCTV'], ['সার্বক্ষণিক নিরাপত্তা', 'Security guard'], ['ইন্টারকম', 'Intercom'], ['আগুন নেভানোর ব্যবস্থা', 'Fire safety'], ['লাইনের গ্যাস', 'Piped gas'], ['গভীর নলকূপ ও পানির ট্যাংক', 'Deep well and water tank'], ['গাড়ি চার্জ দেওয়ার জায়গা', 'Car charging point'], ['সাজানো লবি', 'Finished lobby'], ['সাইকেল রাখার জায়গা', 'Bicycle parking'], ['দর্শনার্থীর পার্কিং', 'Visitor parking'], ['নিজস্ব সাবস্টেশন', 'Own substation']]
 /** সামনে থেকে ভবনের আঁকা ছবি: তলা, ইউনিট, নিচতলা, রং ও ছাদ অনুযায়ী বদলায় */
-export const LOOK = { col: { white: ['সাদা', '#e9e4d8', '#c9c2b2'], brick: ['ইটের লাল', '#a65a40', '#83422d'], wood: ['কাঠের বাদামি', '#9a6b42', '#76502f'], grey: ['ধূসর', '#8d979b', '#6c7579'], green: ['সবুজাভ', '#7f9a83', '#617a66'] }, ground: { park: 'গাড়ি রাখার জায়গা', shop: 'দোকান' }, roof: { garden: 'ছাদবাগান', plain: 'খোলা ছাদ', hall: 'কমিউনিটি রুম', pool: 'সুইমিং পুল' } }
+export const LOOK = { col: { white: ['সাদা', '#e9e4d8', '#c9c2b2'], brick: ['ইটের লাল', '#a65a40', '#83422d'], wood: ['কাঠের বাদামি', '#9a6b42', '#76502f'], grey: ['ধূসর', '#8d979b', '#6c7579'], green: ['সবুজাভ', '#7f9a83', '#617a66'] }, ground: { park: 'গাড়ি রাখার জায়গা', shop: 'দোকান' } }
 export function bld(b, label = '') {
   const f = Math.min(20, Math.max(1, Math.round(N(b.floors) || 8))), u = Math.min(6, Math.max(1, Math.round(N(b.units) || 2))), [, c, c2] = LOOK.col[b.col] || LOOK.col.white, uw = 116, fh = 54, bw = u * uw + 44, W = bw + 320, top = 96, H = top + f * fh + 76 + 34, x0 = 160, y0 = top + f * fh
   let s = 7; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647, r = (x, y, w, h, q, m = '') => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${q}"${m}/>`, lit = () => rn() < .68 ? '#ffd894' : '#24404b'
@@ -60,8 +71,8 @@ export function bld(b, label = '') {
   if (b.ground === 'shop') { o += r(x0, y0, bw, 76, '#22343c'); for (let q = 0; q < u * 2; q++) { const w = (bw - 24) / (u * 2), x = x0 + 12 + q * w; o += r(x + 5, y0 + 18, w - 10, 52, '#ffdf9f') + r(x + 5, y0 + 7, w - 10, 9, ['#b4552d', '#2d6b8a', '#6a8a2d'][q % 3]) } }
   else { o += r(x0, y0, bw, 76, '#142a34'); for (let q = 0; q <= u; q++) o += r(x0 + q * (bw - 14) / u, y0, 14, 76, c2); for (let q = 0; q < u; q++) { const x = x0 + 30 + q * uw, k = ['#d7dfe2', '#8e2f2a', '#33566b'][q % 3]; o += `<path d="M${x} ${y0 + 68}v-13q0-5 6-6l10-2 9-11h24l12 11 8 3q5 1 5 7v11z" fill="${k}"/><circle cx="${x + 17}" cy="${y0 + 68}" r="6.500" fill="#0c1a20"/><circle cx="${x + 57}" cy="${y0 + 68}" r="6.500" fill="#0c1a20"/>` } }
   o += r(x0 - 6, top - 8, bw + 12, 9, c2)
-  if (b.roof === 'garden') { for (let x = x0 + 14; x < x0 + bw * .55; x += 23) o += `<ellipse cx="${x}" cy="${top - 15}" rx="${11 + rn() * 5}" ry="${8 + rn() * 7}" fill="${rn() < .5 ? '#3f7a4a' : '#5b9150'}"/>`; const a = x0 + bw * .6, w = bw * .33; o += `<path d="M${a} ${top - 8}v-38M${a + w} ${top - 8}v-38M${a - 7} ${top - 46}h${w + 14}" stroke="${c2}" stroke-width="5" fill="none"/>`; for (let x = a; x < a + w; x += 11) o += r(x, top - 54, 4, 9, c2) }
-  else if (b.roof === 'hall') o += r(x0 + bw * .2, top - 52, bw * .6, 45, c) + r(x0 + bw * .24, top - 42, bw * .52, 27, '#ffd894') + r(x0 + bw * .18, top - 56, bw * .64, 6, c2)
+  const RF = roofs(b.roof); if (RF.includes('garden')) { for (let x = x0 + 14; x < x0 + bw * .55; x += 23) o += `<ellipse cx="${x}" cy="${top - 15}" rx="${11 + rn() * 5}" ry="${8 + rn() * 7}" fill="${rn() < .5 ? '#3f7a4a' : '#5b9150'}"/>`; const a = x0 + bw * .6, w = bw * .33; o += `<path d="M${a} ${top - 8}v-38M${a + w} ${top - 8}v-38M${a - 7} ${top - 46}h${w + 14}" stroke="${c2}" stroke-width="5" fill="none"/>`; for (let x = a; x < a + w; x += 11) o += r(x, top - 54, 4, 9, c2) }
+  else if (RF.includes('hall')) o += r(x0 + bw * .2, top - 52, bw * .6, 45, c) + r(x0 + bw * .24, top - 42, bw * .52, 27, '#ffd894') + r(x0 + bw * .18, top - 56, bw * .64, 6, c2)
   o += r(x0 + bw - 62, top - 44, 34, 36, c2) + r(0, H - 34, W, 34, '#33454c') + r(0, H - 34, W, 4, '#7b8a8e'); for (let x = 20; x < W; x += 74) o += r(x, H - 16, 36, 3, '#c9d2d4')
   for (const x of [x0 - 46, x0 + bw + 44]) o += r(x - 3, H - 76, 6, 44, '#4a3524') + `<circle cx="${x}" cy="${H - 92}" r="27" fill="#2f5d3a"/><circle cx="${x + 12}" cy="${H - 108}" r="17" fill="#3f7a4a"/>`
   return `<svg class="bldg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label.replace(/["<>&]/g, '')}" xmlns="http://www.w3.org/2000/svg">${o}</svg>`
