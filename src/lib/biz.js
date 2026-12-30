@@ -23,6 +23,13 @@ export function cost(c) {
   const total = land + reg + con + lump + cont, share = Math.ceil((total / n + v.fee * 1e5) / 1000) * 1000
   return { v, all, n, land, reg, area, con, lump, cont, total, fee: v.fee * 1e5, share, psf: v.size ? share / v.size : 0 }
 }
+/** লাভ লোকসান। mode: pct = খরচের উপর শতাংশ, tk = প্রতি শেয়ারে লাখ, psf = প্রতি বর্গফুটে টাকা। sell দিলে সেটিই বিক্রির দাম।
+ * অবিক্রীত শেয়ারের খরচও নিজের ঘাড়ে ধরা হয় */
+export const PR0 = { mode: 'pct', val: '', sell: '', ads: '' }
+export function profit(c, r = {}) {
+  const k = cost({ ...c, fee: 0 }), base = k.total + N(r.ads) * 1e5, each = base / k.n, val = N(r.val), want = r.mode === 'psf' ? k.v.size * val : r.mode === 'tk' ? val * 1e5 : each * val / 100, sell = N(r.sell) > 0 ? Math.round(N(r.sell) * 1e5) : Math.ceil((each + want) / 1000 - 1e-6) * 1000
+  return { k, base, each, cpsf: each / k.v.size, sell, spsf: sell / k.v.size, one: sell - each, pct: (sell - each) / each * 100, net: sell * k.n - base, even: sell > 0 ? Math.ceil(base / sell - 1e-9) : 0, at: m => ({ m, in: m * sell, net: m * sell - base }), fee: Math.max(0, (sell - k.total / k.n - 1) / 1e5) }
+}
 /** তলা অনুযায়ী দাম: উপরের তলায় বাড়তি যোগ হয়, মোট একই থাকে */
 export const flatPrice = (k, floor) => Math.round((k.share + (floor - (k.v.floors + 1) / 2) * k.v.step * 1000) / 1000) * 1000
 export const PAY0 = { book: 5, down: 30, months: 30, every: 1, hand: 5, start: '' }

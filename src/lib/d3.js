@@ -3,11 +3,11 @@
 import { AREAS } from './text.js'
 export const FT = .3048, SFT = .092903, KATHA = 720
 const BN = '০১২৩৪৫৬৭৮৯', en = s => String(s ?? '').replace(/[০-৯]/g, d => BN.indexOf(d)), n = x => { const v = parseFloat(en(x).replace(/,/g, '')); return isFinite(v) && v > 0 ? v : 0 }
-export const ROOM = { living: ['বসার ঘর', 'Living'], dining: ['খাবার ঘর', 'Dining'], kitchen: ['রান্নাঘর', 'Kitchen'], bed: ['শোবার ঘর', 'Bedroom'], master: ['মাস্টার বেড', 'Master bed'], bath: ['বাথরুম', 'Bath'], foyer: ['প্রবেশ', 'Entry'], store: ['স্টোর', 'Store'], pray: ['নামাজের জায়গা', 'Prayer space'] }
+export const ROOM = { living: ['বসার ঘর', 'Living'], dining: ['খাবার ঘর', 'Dining'], kitchen: ['রান্নাঘর', 'Kitchen'], bed: ['শোবার ঘর', 'Bedroom'], master: ['মাস্টার বেড', 'Master bed'], bath: ['বাথরুম', 'Bath'], foyer: ['প্রবেশ', 'Entry'], corr: ['করিডর', 'Passage'], store: ['স্টোর', 'Store'], pray: ['নামাজের জায়গা', 'Prayer space'] }
 export const RAIL = { glass: ['কাচের', 'Glass'], steel: ['লোহার', 'Steel'], wall: ['দেয়াল', 'Solid'] }
-export const IMG = { land: 'জমির ছবি', top: 'উপর থেকে জমি (ম্যাপ বা ড্রোন)', front: 'ভবনের ছবি বা নকশা', plan: 'ফ্ল্যাটের নকশা', other: 'অন্য' }
+export const IMG = { land: 'জমির ছবি', top: 'উপর থেকে জমি (ম্যাপ বা ড্রোন)', front: 'ভবনের ছবি বা নকশা', plan: 'ফ্ল্যাটের নকশা', draw: 'প্রকৌশলীর আঁকা পাতা', other: 'অন্য' }
 /** অ্যাডমিন যা রাখে ও বাইরে যা যায়; আসল লেখা (src) কখনো বাইরে যায় না */
-export const KEYS = { w: 6, l: 6, road: 6, corner: 1, face: 2, beds: 2, baths: 2, balc: 2, base: 1, rail: 5, rooms: 700, map: 60, pf: 1 }
+export const KEYS = { w: 6, l: 6, road: 6, corner: 1, face: 2, beds: 2, baths: 2, balc: 2, base: 1, rail: 5, rooms: 700, map: 60, pf: 1, hid: 1 }
 
 /** বাংলা, ইংরেজি বা মেশানো লেখা থেকে তথ্য। শুধু যা লেখা আছে তা-ই ফেরত দেয় */
 export function parse(src) {
@@ -55,19 +55,24 @@ export function parse(src) {
 }
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
-/** ঘরগুলোর জায়গা। u = চওড়ার দিকে, v = বাইরের দেয়াল থেকে ভেতরে। তিন সারি: বাইরে, মাঝে, ভেতরে */
+/** সাইজ থেকে নিজে ঠিক করা ঘরের সংখ্যা */
+export const autoRooms = z => z < 620 ? [1, 1, 1] : z < 900 ? [2, 2, 1] : z < 1150 ? [3, 2, 2] : z < 1750 ? [3, 3, 2] : z < 2500 ? [4, 4, 3] : [5, 5, 3]
+/** ঘরগুলোর জায়গা। u = চওড়ার দিকে, v = বাইরের দেয়াল থেকে ভেতরে।
+ * বাইরে: বসার ঘর ও মাস্টার বেড; মাঝে: খাবার ঘর, করিডর, মাস্টারের বাথ; ভেতরে: রান্নাঘর, প্রবেশ, বাকি শোবার ঘর। সব ঘরের দরজা খাবার ঘর বা করিডরে */
 export function rooms(d, fw, fd) {
-  const own = String(d.rooms || '').split('\n').map(l => l.trim().match(/^(\w+)\s+([\d.]+)x([\d.]+)$/)).filter(m => m && ROOM[m[1]]).map(m => ({ t: m[1], a: +m[2], b: +m[3] })), sz = +d.size || 1200, B = clamp(+d.beds || own.filter(r => /bed|master/.test(r.t)).length || (sz < 850 ? 2 : sz < 1800 ? 3 : 4), 1, 6), H = clamp(+d.baths || own.filter(r => r.t === 'bath').length || Math.min(B, B > 2 ? 3 : 2), 1, 5)
-  const W = { living: 1.3, master: 1.3, bed: 1, dining: 1.25, kitchen: .7, bath: .4, foyer: .34, store: .3, pray: .4 }, take = t => { let i = own.findIndex(r => r.t === t); if (i < 0 && t === 'master') i = own.findIndex(r => r.t === 'bed'); return i < 0 ? { t } : { ...own.splice(i, 1)[0], t } }, R = (t) => { const r = take(t); return { ...r, s: r.a ? clamp(r.a * r.b / 120, .25, 3.5) : W[t] } }
-  const row = [[R('living')], [R('dining')], [R('kitchen'), R('foyer')]]; let b = B, h = H
-  if (b) { row[0].push(R('master')); b--; if (h) { row[1].push(R('bath')); h-- } }
-  if (b > 2) { row[0].splice(1, 0, R('bed')); b-- }
-  while (b > 0) { row[2].push(R('bed')); b--; if (h) { row[2].splice(-1, 0, R('bath')); h-- } } while (h-- > 0) row[1].push(R('bath'))
-  for (const t of ['store', 'pray']) if (own.some(r => r.t === t)) row[1].push(R(t))
-  const MN = { living: 3, master: 3, bed: 2.7, dining: 2.6, kitchen: 1.9, bath: 1.3, foyer: 1.2, store: 1.2, pray: 1.4 }, need = r => r.reduce((q, x) => q + MN[x.t], 0)
-  for (const t of ['bath', 'bath', 'kitchen']) if (need(row[2]) > fw) { const k = row[2].findIndex(x => x.t === t); if (k >= 0) row[1].push(...row[2].splice(k, 1)) }
-  const S = row.map(r => r.reduce((a, x) => a + x.s, 0)), out = [], hs = [.37, .24, .39], hT = 1; let v = 0
-  row.forEach((r, i) => { const rh = fd * hs[i] / hT; let u = 0; const mn = r.map(x => Math.max(x.s / S[i], MN[x.t] * .97 / fw)), mT = mn.reduce((a, x) => a + x, 0); r.forEach((x, k) => { const w = fw * mn[k] / mT; out.push({ t: x.t, dim: x.a ? [x.a, x.b] : null, x: u, y: v, w, h: rh, r: i }); u += w }); v += rh })
+  const own = String(d.rooms || '').split('\n').map(l => l.trim().match(/^(\w+)\s+([\d.]+)x([\d.]+)$/)).filter(m => m && ROOM[m[1]]).map(m => ({ t: m[1], a: +m[2], b: +m[3] })), sz = +d.size || 1200, au = autoRooms(sz), B = clamp(+d.beds || own.filter(r => /bed|master/.test(r.t)).length || au[0], 1, 6), H = clamp(+d.baths || own.filter(r => r.t === 'bath').length || au[1], 1, 6)
+  const W = { living: 1.3, master: 1.3, bed: 1, dining: 1.25, kitchen: .5, bath: .3, foyer: 0, store: .2, pray: .3 }, MN = { living: 3, master: 3, bed: 2.65, dining: 2.6, kitchen: 1.95, bath: 1.35, foyer: 1.2, store: 1.2, pray: 1.4 }, R = t => { let i = own.findIndex(r => r.t === t); if (i < 0 && t === 'master') i = own.findIndex(r => r.t === 'bed'); const o = i < 0 ? {} : own.splice(i, 1)[0]; return { a: o.a, b: o.b, t, s: o.a && W[t] ? clamp(o.a * o.b / 120, .2, 3) : W[t] } }
+  const lay = L => { const need = L.reduce((q, x) => q + MN[x.t], 0), ex = fw - need, S = L.reduce((q, x) => q + x.s, 0) || 1; let u = 0; for (const x of L) { x.w = ex >= 0 ? MN[x.t] + ex * x.s / S : MN[x.t] * fw / need; x.x = u; u += x.w } return ex }
+  const outer = [R('living')], beds = B - 1, front = B >= 4 && fw >= 8.7 ? 1 : 0; for (let i = 0; i < front; i++) outer.push(R('bed')); outer.push(R('master')); lay(outer)
+  const ms = outer[outer.length - 1], room = fw - (ms.x + 1.05); let h = H, band = clamp(fd * .25, 2.2, 3.4), bb = 0
+  const kit = R('kitchen'), inner = [kit, R('foyer')]; for (let i = 0; i < beds - front; i++) inner.push(R('bed')); if (H > 1) { bb = 1; h-- } // মাস্টারের নিজের বাথ
+  let ir = (fd - band) * .51, stack = 0; if (h && ir >= 3.3) { stack = 1; h-- } if (h && room >= 2.75) { bb++; h-- }
+  while (h-- > 0) inner.splice(Math.max(2, inner.length - 1), 0, R('bath'))
+  lay(inner); const ext = ['store', 'pray'].filter(t => own.some(r => r.t === t)).map(R), bw = Math.min(1.8, room / Math.max(1, bb)), dw = fw - bb * bw - ext.reduce((q, x) => q + MN[x.t], 0), far = inner.some(x => x.t !== 'foyer' && Math.min(x.x + x.w, dw) - x.x < 1), co = (bb || ext.length) && (far || bb > 1 || ext.length) ? 1.1 : 0; if (co) band = Math.max(band, 2.5); ir = (fd - band) * .51; const of = fd - band - ir, out = []
+  const put = (x, X, Y, w, hh, r) => out.push({ t: x.t, dim: x.a ? [x.a, x.b] : null, x: X, y: Y, w, h: hh, r })
+  for (const x of outer) put(x, x.x, 0, x.w, of, 0)
+  put(R('dining'), 0, of, dw, band, 1); let u = dw; for (const x of ext) { put(x, u, of, MN[x.t], band - co, 1); u += MN[x.t] } for (let i = 0; i < bb; i++) { put(R('bath'), u, of, bw, band - co, 1); u += bw } if (co) put({ t: 'corr' }, dw, of + band - co, fw - dw, co, 1)
+  const y2 = of + band; for (const x of inner) if (x === kit && stack) { const kh = ir - clamp(ir * .4, 1.35, 1.7); put(x, x.x, y2, x.w, kh, 2); put(R('bath'), x.x, y2 + kh, x.w, ir - kh, 2) } else put(x, x.x, y2, x.w, ir, 2)
   return out
 }
 /** সব মাপ: জমি, ভবন, ফ্ল্যাটের ঘর, লিফট-সিঁড়ির জায়গা। over = জমিতে এত বড় ভবন আঁটছে না */
@@ -75,11 +80,46 @@ export function shape(d) {
   const N = k => n(d[k]), floors = clamp(Math.round(N('floors')) || 8, 1, 20), units = clamp(Math.round(N('units')) || 2, 1, 8), size = N('size') || 1200; let w = N('w'), l = N('l'), katha = N('katha')
   const A = (katha || (w && l ? w * l / KATHA : 5)) * KATHA; if (w && !l) l = A / w; else if (l && !w) w = A / l; else if (!w) { w = Math.round(Math.sqrt(A * .68)); l = A / w }
   const pw = w * FT, pl = l * FT, road = clamp(N('road') || 20, 8, 100) * FT, a = size * .85 * SFT, st = 2.7, side = Math.min(1, pw * .07), mW = pw - 2 * side, mD = pl - 2.9
-  let best = null; for (const [c, r] of units === 1 ? [[1, 1]] : units === 2 ? [[2, 1], [1, 2]] : [[Math.ceil(units / 2), 2]]) { let W = clamp(Math.sqrt(c * r * a * mW / Math.max(4, mD - st)), Math.min(mW, 5), mW), D = c * r * a / W + st; if (D > mD) { W = Math.min(mW, c * r * a / Math.max(3, mD - st)); D = c * r * a / W + st } const over = D > mD + .25 || W > mW + .1, fw = W / c, fd = (D - st) / r, q = Math.abs(Math.log(fw / fd)) + (over ? 5 : 0); if (!best || q < best.q) best = { c, r, W, D: Math.min(D, mD), over, q, need: D * W } }
+  let best = null; for (const [c, r] of units === 1 ? [[1, 1]] : units === 2 ? [[2, 1], [1, 2]] : [[Math.ceil(units / 2), 2]]) { let W = clamp(c * Math.sqrt(a * .95), Math.min(mW, 5), mW), D = c * r * a / W + st; if (D > mD) { W = Math.min(mW, c * r * a / Math.max(3, mD - st)); D = c * r * a / W + st } const over = D > mD + .25 || W > mW + .1, fw = W / c, fd = (D - st) / r, q = Math.abs(Math.log(fw / fd)) + (over ? 5 : 0); if (!best || q < best.q) best = { c, r, W, D: Math.min(D, mD), over, q, need: D * W } }
   const { c, r, W, D, over } = best, fw = W / c, fd = (D - st) / r, F = []
   for (let i = 0; i < units; i++) { const back = r === 2 && i >= c, k = back ? i - c : i, last = back && units % 2 && c > 1; F.push({ i, u: String.fromCharCode(65 + i), x: -W / 2 + k * fw + (last ? fw / 2 * (c - (units - c)) : 0), z: back ? -D / 2 : D / 2, back, w: fw, d: fd, L: !last && k === 0, R: !last && k === c - 1 }) }
   const cz = r === 1 ? -D / 2 + st / 2 : 0 // সিঁড়ি ও লিফটের ফালি
-  return { w, l, katha: katha || Math.round(w * l / KATHA * 10) / 10, pw, pl, road, floors, units, size, W, D, fw, fd, st, cz, F, over, cover: Math.round(W * D / (pw * pl) * 100), bz: (1.7 - 1.2) / -2, fh: 3.05, gh: 3.6, rooms: rooms(d, fw, fd) }
+  return { w, l, katha: katha || Math.round(w * l / KATHA * 10) / 10, pw, pl, road, floors, units, size, c, r, W, D, fw, fd, st, cz, F, over, cover: Math.round(W * D / (pw * pl) * 100), bz: (1.7 - 1.2) / -2, fh: 3.05, gh: 3.6, nb: d.balc === undefined || d.balc === '' ? 2 : clamp(+d.balc || 0, 0, 4), rooms: rooms(d, fw, fd) }
+}
+/** বারান্দা কোন ঘরের সামনে */
+export const balcs = s => s.rooms.filter(r => r.r === 0).sort((a, b) => (b.t === 'living') - (a.t === 'living') || (b.t === 'master') - (a.t === 'master')).slice(0, s.nb)
+/** বাইরের জানালা: সামনের দেয়াল (u ধরে) ও পাশের দেয়াল (v ধরে)। নকশা, বাইরের দেয়াল ও ভেতর তিনটিই এটি নেয় */
+export function wins(s) {
+  const B = balcs(s), front = s.rooms.filter(r => r.r === 0).map(r => { const bal = B.includes(r), w = r.w * (bal ? .62 : .5), c = r.x + r.w / 2; return { a: c - w / 2, b: c + w / 2, lo: bal ? .06 : .85, hi: bal ? 2.35 : 2.3, k: 'win', bal, r } })
+  const side = R => s.rooms.filter(r => R ? r.x + r.w > s.fw - .05 : r.x < .05).map(r => { const w = r.t === 'bath' ? .55 : r.t === 'kitchen' ? 1 : r.t === 'corr' ? .6 : Math.min(1.6, r.h * .46), c = r.y + r.h / 2; return { a: c - w / 2, b: c + w / 2, lo: r.t === 'bath' ? 1.55 : r.t === 'kitchen' ? 1.1 : .85, hi: 2.3, k: 'win', r } })
+  return { front, L: side(0), R: side(1) }
+}
+/** ফ্ল্যাটের ভেতরের দেয়াল আর দরজা। ax 'u' মানে সামনের দেয়ালের সমান্তরাল */
+export function walls2(s, f) {
+  const Q = s.rooms, E = .02, hub = Q.find(r => r.t === 'dining'), W = wins(s), D = []
+  const share = (a, b) => { const X = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), Y = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); if (X > .92 && (Math.abs(a.y + a.h - b.y) < E || Math.abs(b.y + b.h - a.y) < E)) return { ax: 'u', at: Math.abs(a.y + a.h - b.y) < E ? b.y : a.y, a: Math.max(a.x, b.x), b: Math.max(a.x, b.x) + X }; if (Y > .92 && (Math.abs(a.x + a.w - b.x) < E || Math.abs(b.x + b.w - a.x) < E)) return { ax: 'v', at: Math.abs(a.x + a.w - b.x) < E ? b.x : a.x, a: Math.max(a.y, b.y), b: Math.max(a.y, b.y) + Y } }
+  const of = (...t) => Q.filter(q => t.includes(q.t)), ms = Q.find(r => r.t === 'master'), nb = Q.filter(r => r.t === 'bath').length; let own = 0
+  for (const r of Q) { if (r === hub) continue; const att = r.t === 'bath' && nb > 1 && r.r === 1 && !own && ms && r.x + r.w > s.fw - .1, like = att ? (own = 1, [ms]) : r.t === 'bath' ? [...of('corr', 'foyer', 'dining'), ...of('bed'), ...Q] : [hub, ...of('corr', 'foyer', 'living'), ...Q.filter(q => q.t !== 'bath'), ...Q]
+    for (const q of like) { if (!q || q === r) continue; const h = share(r, q); if (h) { const L = h.b - h.a, op = r.t === 'corr' ? L : r.t === 'living' ? clamp(L - 2.8, 1.1, 2.4) : r.t === 'foyer' ? L - .12 : 0, w = Math.min(L - .1, op || (r.t === 'bath' ? .76 : .9)), c = r.t === 'living' ? h.b - .2 - w / 2 : op || r.t === 'bath' ? (h.a + h.b) / 2 : h.a + .22 + w / 2; D.push({ ax: h.ax, at: h.at, a: c - w / 2, b: c + w / 2, k: op ? 'open' : 'door', r, q, full: r.t === 'corr' }); break } } }
+  const fy = Q.find(r => r.t === 'foyer') || Q.filter(r => r.r === 2)[0] || hub; D.push({ ax: 'u', at: s.fd, a: fy.x + fy.w / 2 - .5, b: fy.x + fy.w / 2 + .5, k: 'main', r: fy })
+  const lines = [], add = (ax, at, a, b, out) => { const e = lines.find(l => l.ax === ax && Math.abs(l.at - at) < E && Math.min(l.b, b) - Math.max(l.a, a) > -.01); if (e) { e.a = Math.min(e.a, a); e.b = Math.max(e.b, b) } else lines.push({ ax, at, a, b, out }) }
+  add('u', 0, 0, s.fw, 1); add('u', s.fd, 0, s.fw, 1); add('v', 0, 0, s.fd, 1); add('v', s.fw, 0, s.fd, 1); for (const r of Q) { if (r.y > E) add('u', r.y, r.x, r.x + r.w); if (r.x > E) add('v', r.x, r.y, r.y + r.h) }
+  for (const l of lines) { l.holes = D.filter(q => q.ax === l.ax && Math.abs(q.at - l.at) < E && q.a >= l.a - E && q.b <= l.b + E).map(q => ({ a: q.a, b: q.b, lo: 0, hi: q.full ? 2.87 : q.k === 'open' ? 2.35 : 2.13, k: 'gap', d: q })); if (l.out) l.holes.push(...(l.ax === 'u' ? (l.at === 0 ? W.front : []) : l.at === 0 ? (f.L ? W.L : []) : f.R ? W.R : [])) }
+  return { lines, doors: D }
+}
+/** কলামের জায়গা: ঘরের কোনায় দেয়ালের ভেতর, যেন কোনো ঘরের মাঝখানে না পড়ে */
+export function posts(s) {
+  const P = [], a = s.W / 2 - .2, b = s.D / 2 - .2, cl = (v, m) => Math.min(m, Math.max(-m, v)), put = (x, z) => { x = cl(x, a); z = cl(z, b); if (!P.some(p => Math.abs(p.x - x) < 1.7 && Math.abs(p.z - z) < 1.7)) P.push({ x: +x.toFixed(2), z: +z.toFixed(2) }) }, y1 = s.rooms.find(r => r.t === 'dining').y, y2 = s.rooms.find(r => r.r === 2).y
+  for (const x of [-a, a]) for (const z of [-b, b, s.cz + s.st / 2, s.cz - s.st / 2]) put(x, z)
+  for (const f of s.F) { const z = v => f.back ? f.z + v : f.z - v, cut = q => [...new Set([0, ...s.rooms.filter(r => r.r === q).map(r => +(r.x + r.w).toFixed(3))])].sort((a, b) => a - b), big = q => cut(q).filter((u, i, L) => !i || i === L.length - 1 || (u > 2.3 && s.fw - u > 2.3)); for (const u of big(0)) { put(f.x + u, z(0)); put(f.x + u, z(y1)) } for (const u of big(2)) { put(f.x + u, z(s.fd)); if (s.fd > 8.5) put(f.x + u, z(y2)) } }
+  const uq = k => [...new Set(P.map(p => p[k]))].sort((x, y) => x - y); return { P, X: uq('x'), Z: uq('z') }
+}
+/** নিচতলার দোকান: সব সময় জোড় সংখ্যা, যেন মাঝখানে প্রবেশপথ থাকে */
+export const shopN = s => 2 * Math.max(1, Math.round((s.W - 2.6) / 6.8))
+/** নিচতলায় গাড়ির জায়গা, কলামে না লেগে */
+export function cars(s, d) {
+  const P = posts(s).P, a = s.W / 2, b = s.D / 2, C = [], shop = d.ground === 'shop', ok = (x, z) => !P.some(p => Math.abs(p.x - x) < 1.16 && Math.abs(p.z - z) < 2.4) && !C.some(c => Math.abs(c.x - x) < 2.35 && Math.abs(c.z - z) < 4.7) && !(Math.abs(x) < 2.5 && z > s.cz) && Math.abs(z - s.cz) > s.st / 2 + 2.25
+  for (const z of [b - 2.5, b - 7.4, -b + 2.5, -b + 7.4]) { if (shop && z > b - 7.3) continue; for (let x = -a + 1.15; x <= a - 1.1; x += .15) if (Math.abs(z) < b - 2 && ok(x, z)) C.push({ x: +x.toFixed(2), z, back: z < 0 }) } return C
 }
 /** কোন দিনে ভবন কতটুকু উঠেছে; দিনগুলো biz.js-এর steps()-এর সঙ্গে মেলানো */
 export const endDay = f => 350 + 24 * f + 235
