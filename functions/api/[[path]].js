@@ -5,7 +5,7 @@ import { ring, vapid, HOSTS } from '../../src/lib/push.js'
 import { connect, sync, read, plain, publish } from '../../src/lib/fb.js'
 import { cron, backup } from '../../src/lib/cron.js'
 import { owner } from '../../src/lib/owner.js'
-import { PR0, roofs, KINDS, COSTK, LOOK, PAY0, nextDate } from '../../src/lib/biz.js'
+import { PR0, roofs, KINDS, COSTK, LOOK, PAY0, nextDate, schedule, plansOf } from '../../src/lib/biz.js'
 import { KEYS, IMG } from '../../src/lib/d3.js'
 import { seePic, tidy } from '../../src/lib/see.js'
 const cookie = (t, age) => `vpd_s=${t}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`
@@ -76,21 +76,51 @@ function needs(b) {
   if (/^\d{1,4}-\d{1,4}$/.test(b.budget || '')) { const [x, y] = b.budget.split('-').map(Number); if (x) o.min = x; if (y) o.max = y } if (n(b.min)) o.min = n(b.min); if (n(b.max)) o.max = n(b.max)
   if (n(b.beds)) o.beds = n(b.beds); if (['now', '3m', '1y', 'see'].includes(b.when)) o.when = b.when; if (/^\d{1,9}$/.test(b.prop || '')) o.prop = +b.prop; if (/^\d{1,9}$/.test(b.proj || '')) o.proj = +b.proj; if (b.price) o.price = cut(b.price, 40); if (b.who) o.who = cut(b.who, 40); return o
 }
-const NUM = ['amount', 'price', 'commission', 'budget', 'spent', 'minPrice', 'token'], DAY = /^\d{4}-\d\d-\d\d$/
+const NUM = ['amount', 'price', 'commission', 'budget', 'spent', 'minPrice', 'token', 'market'], DAY = /^\d{4}-\d\d-\d\d$/
 /** যেকোনো ধরনের একটি নথি যাচাই করে; ভুল হলে { e } */
 async function clean(env, b, id) {
   if (!TYPES[b.type]) return { e: 'bad' }; const v = {}; for (const [k, x] of Object.entries(b.v || {}).slice(0, 60)) if (/^[a-zA-Z]{1,14}$/.test(k)) v[k] = cut(x, 3000)
-  for (const k of NUM) if (v[k]) { v[k] = bnNum(v[k]).replace(/[^\d.]/g, ''); if (!v[k] || +v[k] > 1e11) return { e: 'amount' } }
+  for (const k of NUM) if (v[k]) { v[k] = (b.type === 'pay' && /^\s*-/.test(v[k]) ? '-' : '') + bnNum(v[k]).replace(/[^\d.]/g, ''); if (!v[k] || +v[k] > 1e11) return { e: 'amount' } }
   for (const k of ['img']) if (v[k] && !/^\/media\/[\w.-]+$/.test(v[k])) v[k] = ''
   if (v.imgs) v.imgs = v.imgs.split('\n').filter(x => /^\/media\/[\w.-]+$/.test(x)).slice(0, 12).join('\n')
   if (b.type === 'prop') { if (!KINDS[v.kind]) return { e: 'bad' }; if (!v.titleBn) return { e: 'name' }; if (v.video && !/^https:\/\/[^\s"<>]+$/.test(v.video)) v.video = '' }
-  if (['partner', 'deal'].includes(b.type) && v.phone) { v.phone = phoneOf(v.phone); if (!v.phone) return { e: 'phone' } }
-  if (['partner', 'task', 'deal', 'cash', 'boost', 'doc'].includes(b.type) && !v.title) return { e: 'title' }
+  if (b.type === 'plot') v.files = (v.files || '').split(',').filter(x => /^[a-f0-9]{32}\.(jpg|webp|pdf)$/.test(x)).slice(0, 20).join(',')
+  if (['partner', 'deal', 'plot', 'vendor', 'invest'].includes(b.type) && v.phone) { v.phone = phoneOf(v.phone); if (!v.phone) return { e: 'phone' } }
+  if (['partner', 'task', 'deal', 'cash', 'boost', 'doc', 'plot', 'vendor', 'invest', 'bill'].includes(b.type) && !v.title) return { e: 'title' }
   if (b.type === 'page') { if (!/^[a-z][a-z0-9-]{1,40}$/.test(v.slug || '') || /^p\d+$/.test(v.slug)) return { e: 'slug' }; if (!v.titleBn) return { e: 'name' }; const t = (await env.DB.prepare("SELECT id,v FROM recs WHERE type='page' AND id<>?").bind(+id || 0).all()).results; if (t.some(r => JSON.parse(r.v).slug === v.slug)) return { e: 'slug2' } }
   if (b.type === 'member') { const ph = phoneOf(v.phone); if (!ph) return { e: 'phone' }; v.phone = ph; const t = (await env.DB.prepare("SELECT id,v FROM recs WHERE type='member' AND id<>?").bind(+id || 0).all()).results; if (t.some(r => JSON.parse(r.v).phone === ph)) return { e: 'phone2' } }
   return { row: [+b.pid || 0, +b.mid || 0, DAY.test(b.date) ? b.date : today(), b.live === false || b.live === 0 ? 0 : 1, JSON.stringify(v)] }
 }
-const TYPES = { flat: 1, member: 1, plan: 1, pay: 1, cost: 1, progress: 1, notice: 1, poll: 1, review: 1, prop: 1, partner: 1, task: 1, deal: 1, dpay: 1, cash: 1, boost: 1, page: 1, doc: 1 }
+const bnD = x => String(x).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]), INS = 'INSERT INTO recs(type,pid,mid,date,live,v) VALUES(?,?,?,?,1,?)', rows = async (env, pid, type) => (await env.DB.prepare('SELECT * FROM recs WHERE pid=? AND type=?').bind(pid, type).all()).results.map(r => ({ id: r.id, mid: r.mid, date: r.date, live: r.live, ...JSON.parse(r.v) }))
+const money = x => { const n = Math.round(parseFloat(bnNum(x ?? '').replace(/,/g, ''))); return isFinite(n) && n > 0 && n < 1e11 ? n : 0 }
+/** এক চাপে বুকিং: মালিক, ফ্ল্যাট, তাঁর কিস্তির তালিকা, প্রথম জমা আর মিডিয়ার পাওনা একসঙ্গে বসে, না হলে কিছুই বসে না */
+async function book(env, b, ok) {
+  const pid = +b.pid || 0, F = await env.DB.prepare("SELECT * FROM recs WHERE id=? AND pid=? AND type='flat'").bind(+b.flat || 0, pid).first(); if (!F) return json({ e: 'none' }, 404)
+  const f = JSON.parse(F.v); if (f.status === 'sold') return json({ e: 'taken2' }, 409); const price = money(b.price), paid = money(b.paid), day = DAY.test(b.date) ? b.date : today(); if (!price || paid > price) return json({ e: 'amount' }, 400)
+  const s = {}; for (const k in PAY0) if (b.sched?.[k] !== undefined && b.sched[k] !== '') s[k] = cut(b.sched[k], 12); const L = schedule(price, s, day); if (L.reduce((a, x) => a + x.amount, 0) !== price) return json({ e: 'sched' }, 400)
+  const ph = phoneOf(b.phone || ''), name = cut(b.name, 60); if (!ph) return json({ e: 'phone' }, 400); if (!name) return json({ e: 'title' }, 400)
+  const all = (await env.DB.prepare("SELECT id,pid,v FROM recs WHERE type='member'").all()).results, old = all.find(r => JSON.parse(r.v).phone === ph); if (old && old.pid !== pid) return json({ e: 'phone3' }, 409)
+  const code = bnD(f.floor) + f.unit, w = []; let mid = old?.id
+  if (old) { const v = JSON.parse(old.v), P = await rows(env, pid, 'plan'), has = (await env.DB.prepare("SELECT count(*) n FROM recs WHERE type='flat' AND mid=?").bind(mid).first()).n, was = v.share; if (!P.some(x => x.mid === mid) && has) for (const x of plansOf(P, { id: mid, share: was })) w.push(env.DB.prepare(INS).bind('plan', pid, mid, x.date, JSON.stringify({ title: x.title, amount: x.amount }))); v.share = String((has ? +was || 1 : 0) + 1); w.push(env.DB.prepare('UPDATE recs SET live=1,v=? WHERE id=?').bind(JSON.stringify(v), mid)) }
+  else mid = (await env.DB.prepare(INS + ' RETURNING id').bind('member', pid, 0, day, JSON.stringify({ name, phone: ph, share: '1', memo: cut(b.memo, 500), addr: cut(b.addr, 200) })).first()).id
+  for (const k of ['holdName', 'holdPhone', 'till']) delete f[k]; f.status = 'sold'; f.price = String(price); w.push(env.DB.prepare('UPDATE recs SET mid=?,v=? WHERE id=?').bind(mid, JSON.stringify(f), F.id))
+  for (const x of L) w.push(env.DB.prepare(INS).bind('plan', pid, mid, x.date, JSON.stringify({ title: `${x.bn}, ফ্ল্যাট ${code}`, amount: String(x.amount), flat: String(F.id) })))
+  if (paid) w.push(env.DB.prepare(INS).bind('pay', pid, mid, day, JSON.stringify({ title: `বুকিং, ফ্ল্যাট ${code}`, amount: String(paid), by: cut(b.by, 20) })))
+  if (cut(b.agent, 60) && money(b.agentFee)) w.push(env.DB.prepare(INS).bind('vendor', pid, 0, day, JSON.stringify({ title: cut(b.agent, 60), cat: 'sale', amount: String(money(b.agentFee)), memo: `${name}, ফ্ল্যাট ${code} বিক্রির মিডিয়া`, phone: phoneOf(b.agentPhone || '') || '' })))
+  if (+b.lead) w.push(env.DB.prepare("UPDATE leads SET status='yes',due='' WHERE id=?").bind(+b.lead))
+  try { await env.DB.batch(w) } catch (e) { if (!old) await env.DB.prepare('DELETE FROM recs WHERE id=?').bind(mid).run(); throw e }
+  return ok({ mid, fresh: !old })
+}
+/** বুকিং বাতিল: ফ্ল্যাট আবার খালি হয়, সেই ফ্ল্যাটের কিস্তি মোছে, ফেরত দেওয়া টাকা জমা থেকে বাদ যায় */
+async function unbook(env, b, ok) {
+  const F = await env.DB.prepare("SELECT * FROM recs WHERE id=? AND type='flat'").bind(+b.flat || 0).first(); if (!F || !F.mid) return json({ e: 'none' }, 404)
+  const f = JSON.parse(F.v), M = await env.DB.prepare("SELECT * FROM recs WHERE id=? AND type='member'").bind(F.mid).first(), back = money(b.back), day = DAY.test(b.date) ? b.date : today(), code = bnD(f.floor) + f.unit, paid = (await rows(env, F.pid, 'pay')).filter(x => x.mid === F.mid).reduce((a, x) => a + (+x.amount || 0), 0); if (back > paid) return json({ e: 'back' }, 400)
+  const w = [env.DB.prepare("DELETE FROM recs WHERE type='plan' AND mid=? AND json_extract(v,'$.flat')=?").bind(F.mid, String(F.id))]; f.status = 'free'; w.push(env.DB.prepare('UPDATE recs SET mid=0,v=? WHERE id=?').bind(JSON.stringify(f), F.id))
+  if (M) { const v = JSON.parse(M.v), left = (await env.DB.prepare("SELECT count(*) n FROM recs WHERE type='flat' AND mid=? AND id<>?").bind(F.mid, F.id).first()).n; v.share = String(Math.max(1, (+v.share || 1) - 1)); v.memo = cut([v.memo, `${day}: ফ্ল্যাট ${code} বাতিল`].filter(Boolean).join('\n'), 2000); w.push(env.DB.prepare('UPDATE recs SET live=?,v=? WHERE id=?').bind(left ? 1 : 0, JSON.stringify(v), F.mid)) }
+  if (back) w.push(env.DB.prepare(INS).bind('pay', F.pid, F.mid, day, JSON.stringify({ title: `ফেরত, ফ্ল্যাট ${code}`, amount: String(-back), by: cut(b.by, 20) })))
+  await env.DB.batch(w); return ok()
+}
+const TYPES = { flat: 1, member: 1, plan: 1, pay: 1, cost: 1, progress: 1, notice: 1, poll: 1, review: 1, prop: 1, partner: 1, task: 1, deal: 1, dpay: 1, cash: 1, boost: 1, page: 1, doc: 1, plot: 1, vendor: 1, bill: 1, invest: 1, cap: 1 }
 async function admin(env, q, p, m, u) {
   const body = async () => (q.headers.get('content-type') || '').includes('json') ? await q.json().catch(() => ({})) : {}
   const boss = () => env.DB.prepare("SELECT * FROM users WHERE role='owner' ORDER BY id LIMIT 1").first()
@@ -157,16 +187,18 @@ async function admin(env, q, p, m, u) {
     return ok()
   }
   if (what === 'rec') {
-    if (m === 'DELETE') { await env.DB.batch([env.DB.prepare('DELETE FROM recs WHERE id=?').bind(+id), env.DB.prepare("DELETE FROM recs WHERE mid=? AND type IN('dpay','task')").bind(+id), env.DB.prepare('DELETE FROM votes WHERE poll=?1 OR mid=?1').bind(+id), env.DB.prepare('DELETE FROM mpins WHERE mid=?').bind(+id), env.DB.prepare('DELETE FROM msess WHERE mid=?').bind(+id)]); return ok() }
+    if (m === 'DELETE') { await env.DB.batch([env.DB.prepare('DELETE FROM recs WHERE id=?').bind(+id), env.DB.prepare("DELETE FROM recs WHERE mid=? AND type IN('dpay','task','bill','cap','plan')").bind(+id), env.DB.prepare("UPDATE recs SET mid=0,v=json_set(v,'$.status','free') WHERE mid=? AND type='flat'").bind(+id), env.DB.prepare('DELETE FROM votes WHERE poll=?1 OR mid=?1').bind(+id), env.DB.prepare('DELETE FROM mpins WHERE mid=?').bind(+id), env.DB.prepare('DELETE FROM msess WHERE mid=?').bind(+id)]); return ok() }
     const b = await body(), c = await clean(env, b, id); if (c.e) return json({ e: c.e }, c.e === 'phone2' || c.e === 'slug2' ? 409 : 400); const row = c.row; let nid = +id
     if (id) await env.DB.prepare('UPDATE recs SET pid=?,mid=?,date=?,live=?,v=? WHERE id=? AND type=?').bind(...row, +id, b.type).run()
     else nid = (await env.DB.prepare('INSERT INTO recs(pid,mid,date,live,v,type) VALUES(?,?,?,?,?,?) RETURNING id').bind(...row, b.type).first()).id
     return ok({ id: nid })
   }
+  if (what === 'book' && m === 'POST') return book(env, await body(), ok)
+  if (what === 'unbook' && m === 'POST') return unbook(env, await body(), ok)
   if (what === 'bulk' && m === 'POST') { // একসঙ্গে অনেক ফ্ল্যাট, কিস্তি বা কাজ
     const b = await body(), L = (Array.isArray(b.items) ? b.items : []).slice(0, 300), w = []; if (!L.length || L.some(x => !['flat', 'plan', 'task'].includes(x.type))) return json({ e: 'bad' }, 400)
     for (const x of L) { const c = await clean(env, x); if (c.e) return json({ e: c.e }, 400); w.push(env.DB.prepare('INSERT INTO recs(pid,mid,date,live,v,type) VALUES(?,?,?,?,?,?)').bind(...c.row, x.type)) }
-    if (b.replace === 'plan' && +b.pid) w.unshift(env.DB.prepare("DELETE FROM recs WHERE type='plan' AND pid=?").bind(+b.pid))
+    if (b.replace === 'plan' && +b.pid) w.unshift(env.DB.prepare("DELETE FROM recs WHERE type='plan' AND mid=0 AND pid=?").bind(+b.pid))
     await env.DB.batch(w); return ok({ n: L.length })
   }
   if (what === 'task' && m === 'PATCH') { // কাজ শেষ; বারবারের কাজ হলে পরের তারিখে যায়
@@ -203,7 +235,7 @@ async function admin(env, q, p, m, u) {
     if (m === 'DELETE') { await env.DB.batch([env.DB.prepare('DELETE FROM projects WHERE id=?').bind(+id), env.DB.prepare("DELETE FROM recs WHERE type='task' AND pid=?").bind(+id)]); return ok() }
     const b = await body(), v = {}; for (const [k, n] of Object.entries({ nameBn: 80, nameEn: 80, areaBn: 60, areaEn: 60, sizeBn: 60, sizeEn: 60, priceBn: 80, priceEn: 80, left: 10, textBn: 600, textEn: 600, img: 80 })) v[k] = cut(b[k], n)
     const sub = (o, K, n = 20) => { const r = {}; for (const k of K) if (o && o[k] !== undefined && o[k] !== '') r[k] = cut(o[k], n); return r }
-    v.c = sub(b.c, COSTK); v.sched = sub(b.sched, Object.keys(PAY0)); v.b = sub(b.b, ['floors', 'units', 'col', 'ground', 'roof', 'lifts']); for (const k of ['floors', 'units', 'lifts']) if (v.b[k] !== undefined) v.b[k] = String(parseInt(bnNum(v.b[k])) || ''); v.b.roof = roofs(b.b?.roof).join(','); if (v.b.col && !LOOK.col[v.b.col]) v.b.col = ''; for (const k of ['showCost', 'showPay', 'showB', 'onlyPrice']) v[k] = !!b[k]; if (b.pr) { v.pr = sub(b.pr, Object.keys(PR0)); if (!['two', 'pct', 'tk', 'psf'].includes(v.pr.mode)) v.pr.mode = 'pct' } v.featBn = cut(b.featBn, 800); v.featEn = cut(b.featEn, 800); v.stage = cut(b.stage, 20); v.memo = cut(b.memo, 2000)
+    v.c = sub(b.c, COSTK); v.sched = sub(b.sched, Object.keys(PAY0)); v.b = sub(b.b, ['floors', 'units', 'col', 'ground', 'roof', 'lifts']); for (const k of ['floors', 'units', 'lifts']) if (v.b[k] !== undefined) v.b[k] = String(parseInt(bnNum(v.b[k])) || ''); v.b.roof = roofs(b.b?.roof).join(','); if (v.b.col && !LOOK.col[v.b.col]) v.b.col = ''; for (const k of ['showCost', 'showPay', 'showB', 'onlyPrice']) v[k] = !!b[k]; if (b.pr) { v.pr = sub(b.pr, Object.keys(PR0)); if (!['two', 'pct', 'tk', 'psf'].includes(v.pr.mode)) v.pr.mode = 'pct' } v.featBn = cut(b.featBn, 800); v.featEn = cut(b.featEn, 800); v.stage = cut(b.stage, 20); v.memo = cut(b.memo, 2000); v.terms = cut(b.terms, 3000); v.plot = +b.plot || 0
     if (b.d3) { const q = v.d3 = sub(b.d3, Object.keys(KEYS), 700); for (const k in KEYS) if (q[k]) q[k] = k === 'rooms' ? q[k].split('\n').filter(l => /^[a-z]+ [\d.]{1,5}x[\d.]{1,5}$/.test(l)).slice(0, 16).join('\n') : cut(['w', 'l', 'road', 'roadB', 'roadL', 'roadR', 'beds', 'baths', 'balc'].includes(k) ? bnNum(q[k]).replace(/[^\d.]/g, '') : q[k], KEYS[k]); if (q.map && !/^-?\d{1,2}\.\d+,\s*-?\d{1,3}\.\d+$/.test(q.map)) q.map = ''
       q.imgs = (Array.isArray(b.d3.imgs) ? b.d3.imgs : []).filter(x => IMG[x?.k] && /^\/media\/[\w.-]+$/.test(x.src || '')).slice(0, 12).map(x => ({ k: x.k, src: x.src })); if (/^\d{2,3},\d{2,3}(;\d{1,3},\d{1,3},\d{1,3},\d{1,3}){4,420}$/.test(b.d3.walls || '')) { q.walls = b.d3.walls; q.crop = /^[\d.,]{7,40}$/.test(b.d3.crop || '') ? b.d3.crop : '' } }
     v.show3 = !!b.show3; v.src = cut(b.src, 3000)

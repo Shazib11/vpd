@@ -25,7 +25,7 @@ export function cost(c) {
 }
 /** লাভ লোকসান। mode: two = জমির কেনা দামের উপর lp% আর নির্মাণের সব খরচের উপর bp%, pct = খরচের উপর শতাংশ, tk = প্রতি শেয়ারে লাখ, psf = প্রতি বর্গফুটে টাকা। sell দিলে সেটিই বিক্রির দাম।
  * অবিক্রীত শেয়ারের খরচও নিজের ঘাড়ে ধরা হয় */
-export const PR0 = { mode: 'two', lp: '30', bp: '10', val: '', sell: '', ads: '' }
+export const PR0 = { mode: 'two', lp: '30', bp: '10', val: '', sell: '', ads: '', lm: '', sm: '', bm: '', pace: '', start: '' }
 export function profit(c, r = {}) {
   const k = cost({ ...c, fee: 0 }), base = k.total + N(r.ads) * 1e5, each = base / k.n, val = N(r.val), build = k.con + k.lump + k.cont, lp = N(r.lp) / 100, bp = N(r.bp) / 100, want = r.mode === 'two' ? (k.land * lp + build * bp) / k.n : r.mode === 'psf' ? k.v.size * val : r.mode === 'tk' ? val * 1e5 : each * val / 100, sell = N(r.sell) > 0 ? Math.round(N(r.sell) * 1e5) : Math.ceil((each + want) / 1000 - 1e-6) * 1000
   const landSell = (k.land * (1 + lp) + k.reg) / k.n, two = r.mode === 'two' ? { landCost: (k.land + k.reg) / k.n, landSell, buildCost: (build + N(r.ads) * 1e5) / k.n, buildSell: sell - landSell, kat: k.v.kprice * (1 + lp), psf: k.v.rate * (1 + bp), even: Math.ceil((k.land + k.reg) / landSell - 1e-9), at: m => m * landSell - k.land - k.reg } : null
@@ -49,6 +49,38 @@ export function schedule(share, p, day) {
   if (n < 1) L[1].amount += left; else { const one = Math.floor(left / n / 1000) * 1000; L[1].amount += left - one * n; for (let i = 1; i <= n; i++) L.push({ bn: 'কিস্তি ' + bnT(i), en: 'Instalment ' + i, i, date: plus(d0, 1 + i * every), amount: one }) }
   L.push({ bn: 'ফ্ল্যাট বুঝে নেওয়ার সময়', en: 'At handover', date: plus(d0, months + 2), amount: hand }); return L.filter(x => x.amount > 0)
 }
+
+/** মাসে মাসে টাকা: কত আসবে, কত লাগবে, হাতে কত থাকবে। lm = জমির টাকা কত মাসে দিতে হবে, sm = কত মাস পরে নির্মাণ শুরু, bm = নির্মাণ কত মাসে, pace = মাসে কয়টি শেয়ার বিক্রি।
+ * জমির ২০% প্রথম মাসে (বায়না), বাকিটা lm মাসে ভাগ হয়, রেজিস্ট্রি শেষ মাসে */
+export function flow(c, r = {}, sched, day) {
+  const z = profit(c, r), k = z.k, or = (x, d) => x !== undefined && x !== '' ? Math.round(N(x)) : d, lm = Math.min(24, Math.max(1, or(r.lm, 3))), sm = Math.min(48, or(r.sm, 8)), bm = Math.min(72, Math.max(1, or(r.bm, Math.ceil((280 + 24 * k.v.floors) / 30)))), pace = Math.max(.1, N(r.pace) || 2), d0 = /^\d{4}-\d\d-\d\d$/.test(r.start || '') ? r.start : day
+  const pay = schedule(z.sell, { ...sched, start: d0 }, d0), months = d => (+d.slice(0, 4) - +d0.slice(0, 4)) * 12 + +d.slice(5, 7) - +d0.slice(5, 7), last = Math.max(sm + bm, Math.ceil(k.n / pace) + months(pay[pay.length - 1].date) + 1), inn = Array(last + 1).fill(0), out = Array(last + 1).fill(0), put = (a, m, x) => { a[Math.min(last, Math.max(0, m))] += x }
+  for (let i = 0; i < k.n; i++) for (const p of pay) put(inn, Math.floor(i / pace) + months(p.date), p.amount)
+  put(out, 0, k.land * .2); for (let i = 1; i <= lm; i++) put(out, i, k.land * .8 / lm); put(out, lm, k.reg)
+  for (let i = 0; i < 4; i++) put(out, lm + 1 + i, k.v.design * 1e5 / 4)
+  for (let i = 0; i < bm; i++) put(out, sm + i, (k.con + k.cont) / bm); for (let i = 0; i < 3; i++) put(out, sm + Math.floor(bm * .7) + i, k.v.lift * 1e5 / 3), put(out, sm + bm - 1 - i, (k.v.util + k.v.other) * 1e5 / 3)
+  const ads = N(r.ads) * 1e5, am = Math.max(1, Math.ceil(k.n / pace)); for (let i = 0; i < am; i++) put(out, i, ads / am)
+  let bal = 0; const L = inn.map((x, i) => ({ m: i, date: plus(d0.slice(0, 8) + '01', i), in: Math.round(x), out: Math.round(out[i]), bal: bal += x - out[i] })), low = L.reduce((a, x) => x.bal < a.bal ? x : a, { m: -1, bal: 0 })
+  return { L, low, need: Math.max(0, -low.bal), lm, sm, bm, pace, net: bal, z }
+}
+/** জমি খোঁজার ধাপ */
+export const PLST = [['new', 'খবর পেয়েছি'], ['seen', 'দেখে এসেছি'], ['docs', 'কাগজ যাচাই চলছে'], ['deal', 'দর কষাকষি'], ['bayna', 'বায়না হয়েছে'], ['got', 'কেনা হয়েছে'], ['x', 'বাদ']]
+/** একটি জমি নিলে কী দাঁড়ায়। how: cash = টাকায় কেনা, flat = জমির বদলে ফ্ল্যাট, both = কিছু টাকা কিছু ফ্ল্যাট */
+export function plotCalc(x) {
+  const g = (k, d) => x[k] !== undefined && x[k] !== '' ? x[k] : d, ka = N(x.katha), u = N(g('units', 2)) || 2, c = { katha: ka, kprice: x.how === 'flat' ? 0 : N(g('offer', '')) || N(x.kprice), floors: g('floors', 8), units: u, size: g('size', Math.round(ka * 720 * .58 / u / 50) * 50), rate: g('rate', COST0.rate), owner: x.how && x.how !== 'cash' ? Math.min(N(x.ownerFlats), (N(g('floors', 8)) || 8) * u - 1) : 0 }, pr = { ...PR0, lp: g('lp', PR0.lp), bp: g('bp', PR0.bp) }, z = profit(c, pr), mk = N(x.market)
+  let max = null; if (mk && x.how !== 'flat' && ka) { const T = mk * z.k.v.size; if (profit({ ...c, kprice: 0 }, pr).sell > T) max = 0; else { let a = 0, b = 5000; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; profit({ ...c, kprice: m }, pr).sell > T ? b = m : a = m } max = Math.floor(a * 10) / 10 } }
+  return { c, pr, z, max, gap: mk ? (z.spsf - mk) / mk * 100 : null }
+}
+/** খরচের খাত: [নাম, বাজেটের কোন ঘরে পড়ে] */
+export const CATS = { land: ['জমির দাম', 'land'], reg: ['রেজিস্ট্রি ও খাজনা', 'reg'], design: ['নকশা, মাটি পরীক্ষা, অনুমোদন', 'design'], rod: ['রড', 'con'], cement: ['সিমেন্ট', 'con'], brick: ['ইট ও ব্লক', 'con'], sand: ['বালু ও খোয়া', 'con'], labour: ['মিস্ত্রি ও শ্রমিক', 'con'], finish: ['টাইলস, দরজা, জানালা, রং', 'con'], elec: ['ইলেকট্রিক ও পানির লাইন', 'con'], build: ['নির্মাণের অন্যান্য', 'con'], lift: ['লিফট ও জেনারেটর', 'lift'], util: ['বিদ্যুৎ, পানি, গ্যাস সংযোগ', 'util'], sale: ['বিক্রি, মিডিয়া ও প্রচার', 'sale'], misc: ['অন্যান্য', 'misc'] }
+/** বাজেট বনাম আসল খরচ; খাত না লেখা পুরোনো খরচ "অন্যান্য"-তে পড়ে */
+export function budget(c, r, costs) {
+  const k = cost(c), B = [['land', 'জমির দাম', k.land], ['reg', 'রেজিস্ট্রি ও খাজনা', k.reg], ['design', 'নকশা ও অনুমোদন', k.v.design * 1e5], ['con', 'নির্মাণ', k.con], ['lift', 'লিফট ও জেনারেটর', k.v.lift * 1e5], ['util', 'বিদ্যুৎ, পানি, গ্যাস', k.v.util * 1e5], ['sale', 'বিক্রি ও প্রচার', N(r?.ads) * 1e5], ['misc', 'অন্যান্য ও হঠাৎ খরচ', k.v.other * 1e5 + k.cont]], got = {}
+  for (const x of costs) { const g = (CATS[x.cat] || CATS.misc)[1]; got[g] = (got[g] || 0) + (+x.amount || 0) }
+  return B.map(([key, name, plan]) => ({ key, name, plan, got: got[key] || 0 }))
+}
+/** একজন মালিকের কিস্তি: নিজের আলাদা তালিকা থাকলে সেটি, না থাকলে সবার তালিকা শেয়ার দিয়ে গুণ */
+export const plansOf = (P, m) => { const own = P.filter(x => +x.mid === +m.id); return own.length ? own : P.filter(x => !+x.mid).map(x => ({ ...x, amount: String((+x.amount || 0) * (+m.share || 1)) })) }
 
 /** ছাদে যা রাখা যায়: নাম, English, কত জায়গা লাগে। একসঙ্গে কয়েকটি, কমা দিয়ে */
 export const ROOF = { garden: ['ছাদবাগান', 'Rooftop garden', 2], pool: ['সুইমিং পুল', 'Swimming pool', 2], hall: ['কমিউনিটি রুম', 'Community room', 2], seat: ['বসার জায়গা', 'Seating area', 1], bbq: ['বারবিকিউ', 'Barbecue', 1], gym: ['জিম', 'Gym', 1.2], play: ['বাচ্চাদের খেলার জায়গা', 'Children’s play area', 1.2], pray: ['নামাজের জায়গা', 'Prayer space', 1], wash: ['কাপড় শুকানোর জায়গা', 'Drying area', 1], solar: ['সোলার প্যানেল', 'Solar panels', 1] }
@@ -89,7 +121,7 @@ const bnT = i => String(i).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[
 /** একটি বিক্রির ধাপ */
 export const DSTEP = [[0, 'কাগজের কপি ক্রেতার উকিলকে দেওয়া'], [5, 'দাম ও শর্ত লিখিতভাবে ঠিক করা'], [7, 'বায়না দলিল'], [30, 'ক্রেতার ব্যাংকঋণের খোঁজ নেওয়া'], [60, 'রেজিস্ট্রি'], [62, 'কমিশন বুঝে নেওয়া'], [70, 'নামজারির আবেদন'], [75, 'চাবি ও কাগজ বুঝিয়ে দেওয়া']]
 /** প্রতিদিনের রুটিন: [কত দিন পরপর, কাজ] */
-export const ROUTINE = [['d', 'নতুন আগ্রহীদের কল করা, পারলে ১ ঘণ্টার মধ্যে'], ['d', 'ফেসবুক ইনবক্স ও কমেন্টের উত্তর'], ['w', 'পার্টনারদের কল: দাম আর খালি আছে কি না মিলিয়ে নেওয়া'], ['w', 'অন্তত ২টি নতুন সম্পত্তি যোগ করা'], ['w', 'বুস্টের ফল দেখে টাকা কমানো বা বাড়ানো'], ['m', 'মাসের আয়-খরচ মেলানো'], ['m', 'ব্যাকআপ নিজের কম্পিউটারে নামিয়ে রাখা']]
+export const ROUTINE = [['d', 'নতুন আগ্রহীদের কল করা, পারলে ১ ঘণ্টার মধ্যে'], ['d', 'ফেসবুক ইনবক্স ও কমেন্টের উত্তর'], ['w', 'পার্টনারদের কল: দাম আর খালি আছে কি না মিলিয়ে নেওয়া'], ['w', 'অন্তত ২টি নতুন সম্পত্তি যোগ করা'], ['w', 'বুস্টের ফল দেখে টাকা কমানো বা বাড়ানো'], ['w', 'সাইটের খরচ আর মিস্ত্রির বাকি লিখে রাখা'], ['m', 'মাসের আয়-খরচ মেলানো'], ['m', 'ব্যাকআপ নিজের কম্পিউটারে নামিয়ে রাখা']]
 export const nextDate = (d, rep, day) => { let x = d; do x = rep === 'm' ? plus(x, 1) : new Date(Date.parse(x) + (rep === 'w' ? 7 : 1) * 864e5).toISOString().slice(0, 10); while (x <= day); return x }
 
 /** কার সঙ্গে কোন সম্পত্তি মেলে। মিল ও অমিল দুটোই লেখে, যাতে কল করার আগে জানা থাকে */
