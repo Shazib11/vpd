@@ -1,3 +1,4 @@
+import { panelIn, panelOut } from '../../src/lib/panel.js'
 import { load, forget, json, sha, today } from '../../src/lib/store.js'
 import { AREAS, FAQ, DOCS, HELP } from '../../src/lib/text.js'
 import { now, cut, bnNum, phoneOf, rnd, same, hash, limit, who, get, put, image } from '../../src/lib/util.js'
@@ -13,7 +14,8 @@ async function enter(env, uid, more = {}) { const t = rnd(); await env.DB.prepar
 /** পাসওয়ার্ড ভুলে গেলে কাজে লাগে; একেকটি একবার চলে, শুধু ছাপ রাখা হয় */
 async function codes(env) { const abc = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', L = Array.from({ length: 6 }, () => [...crypto.getRandomValues(new Uint8Array(12))].map((x, i) => abc[x % 31] + (i === 3 || i === 7 ? '-' : '')).join('')); await put(env, '_rec', await Promise.all(L.map(c => sha('rec:' + c)))).run(); return L }
 
-export async function onRequest({ request: q, env, params }) {
+export const onRequest = async c => panelOut(c.request, await handle({ env: c.env, params: c.params, request: panelIn(c.request) }))
+async function handle({ request: q, env, params }) {
   const p = (params.path || []).join('/'), m = q.method, u = new URL(q.url)
   try {
     if (m !== 'GET') { const o = q.headers.get('origin'); if (o && o !== u.origin) return json({ e: 'origin' }, 403) }
@@ -165,6 +167,11 @@ async function admin(env, q, p, m, u) {
   const me = th && await env.DB.prepare('SELECT u.id,u.name,u.role,u.salt,u.h FROM sessions s JOIN users u ON u.id=s.uid WHERE s.t=? AND s.exp>?').bind(th, now()).first()
   if (!me) return json({ e: 'login', setup: !await boss() }, 401)
   const [what, id] = p.split('/'), own = me.role === 'owner', ok = async (x = {}) => { forget(); return json({ ok: 1, ...x }) }
+  // ভাটারা বাসীর কন্ট্রোল প্যানেল: লম্বা মেয়াদের চাবি আর আজকের সারাংশ, শুধু মালিকের জন্য
+  if (what === 'panel' && m === 'POST') { if (!own) return json({ e: 'role' }, 403); const b = await body()
+    if (b.do === 'link') { const t = rnd(); await env.DB.batch([env.DB.prepare('INSERT INTO sessions(t,exp,uid) VALUES(?,?,?)').bind(await sha(t), now() + 365 * 86400, me.id), env.DB.prepare('DELETE FROM sessions WHERE t=?').bind(th)]); return json({ token: 'vpd_s=' + t }) }
+    if (b.do === 'unlink') { await env.DB.prepare('DELETE FROM sessions WHERE t=?').bind(th).run(); return json({ ok: 1 }) }
+    const x = await env.DB.prepare("SELECT (SELECT count(*) FROM leads WHERE status='new') a,(SELECT count(*) FROM projects) b").first(); return json({ n: [['নতুন আগ্রহী মানুষ', x.a, 1], ['প্রজেক্ট', x.b]] }) }
   // স্টাফ শুধু আগ্রহী মানুষ, দেখা করার সময় ও নিজের ফোনের ঘণ্টা দেখেন
   const STAFF = { state: 'GET', lead: 'PATCH', logout: 'POST', password: 'POST', push: 'POST', alert: 'GET', file: 'GET', task: 'PATCH' }
   if (!own && STAFF[what] !== m) return json({ e: 'role' }, 403)
