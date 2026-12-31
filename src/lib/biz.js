@@ -13,49 +13,74 @@ export const pubProp = r => { const o = { id: r.id, date: r.date, deal: r.deal =
 
 const N = x => { const n = parseFloat(String(x ?? '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g, '')); return isFinite(n) && n >= 0 ? n : 0 }
 /** প্রজেক্টের খরচ। শুরুর সংখ্যাগুলো উদাহরণ, নিজের দর বসাতে হয় */
-export const COST0 = { katha: 5, kprice: 60, reg: 10, floors: 8, units: 2, size: 1200, extra: 0, rate: 2600, design: 5, lift: 35, util: 15, other: 0, cont: 5, fee: 0, owner: 0, step: 0 }
+export const COST0 = { katha: 5, kprice: 60, reg: 10, floors: 8, units: 2, size: 1200, extra: 0, rate: 2600, design: 5, lift: 35, util: 15, other: 0, cont: 5, fee: 0, owner: 0, step: 0, btot: 0 }
 export const COSTK = Object.keys(COST0)
 export function cost(c) {
   const v = {}; for (const k of COSTK) v[k] = c && c[k] !== undefined && c[k] !== '' ? N(c[k]) : COST0[k]
   v.floors = Math.min(30, Math.max(1, Math.round(v.floors))); v.units = Math.min(12, Math.max(1, Math.round(v.units)))
   const all = v.floors * v.units, n = Math.max(1, all - Math.round(v.owner)), land = v.katha * v.kprice * 1e5, reg = land * v.reg / 100
-  const area = (v.floors + 1) * v.units * v.size * (1 + v.extra / 100), con = area * v.rate, lump = (v.design + v.lift + v.util + v.other) * 1e5, cont = (con + lump) * v.cont / 100
+  const T = v.btot * 1e5, area = (v.floors + 1) * v.units * v.size * (1 + v.extra / 100), lump0 = (v.design + v.lift + v.util + v.other) * 1e5, lump = T ? Math.min(T, lump0) : lump0, con = T ? T - lump : area * v.rate, cont = T ? 0 : (con + lump) * v.cont / 100 // btot: নির্মাণের আসল মোট খরচ জানা হলে
   const total = land + reg + con + lump + cont, share = Math.ceil((total / n + v.fee * 1e5) / 1000) * 1000
   return { v, all, n, land, reg, area, con, lump, cont, total, fee: v.fee * 1e5, share, psf: v.size ? share / v.size : 0 }
 }
-/** লাভ লোকসান। mode: two = জমির কেনা দামের উপর lp% আর নির্মাণের সব খরচের উপর bp%, pct = খরচের উপর শতাংশ, tk = প্রতি শেয়ারে লাখ, psf = প্রতি বর্গফুটে টাকা। sell দিলে সেটিই বিক্রির দাম।
+/** লাভ লোকসান। টাকা দুই ভাগে আসে: আগে জমির শেয়ার (কেনা দাম + রেজিস্ট্রি + জমির লাভ), পরে নির্মাণের ভাগ (সব খরচ + নির্মাণের লাভ)।
+ * mode: two = জমির কেনা দামের উপর lp%, tk = প্রতি শেয়ারে লাখ; নির্মাণে দুটোতেই bp%। pct, psf পুরোনো। land দিলে সেটিই জমির শেয়ারের দাম।
  * অবিক্রীত শেয়ারের খরচও নিজের ঘাড়ে ধরা হয় */
-export const PR0 = { mode: 'two', lp: '30', bp: '10', val: '', sell: '', ads: '', lm: '', sm: '', bm: '', pace: '', start: '' }
+export const PR0 = { mode: 'two', lp: '30', bp: '10', val: '', land: '', ads: '', lm: '', sm: '', bm: '', pace: '', start: '' }
+export const prOf = p => ({ ...PR0, ...(p?.pr || { mode: 'tk', val: p?.c?.fee || '', bp: '0' }) })
 export function profit(c, r = {}) {
-  const k = cost({ ...c, fee: 0 }), base = k.total + N(r.ads) * 1e5, each = base / k.n, val = N(r.val), build = k.con + k.lump + k.cont, lp = N(r.lp) / 100, bp = N(r.bp) / 100, want = r.mode === 'two' ? (k.land * lp + build * bp) / k.n : r.mode === 'psf' ? k.v.size * val : r.mode === 'tk' ? val * 1e5 : each * val / 100, sell = N(r.sell) > 0 ? Math.round(N(r.sell) * 1e5) : Math.ceil((each + want) / 1000 - 1e-6) * 1000
-  const landSell = (k.land * (1 + lp) + k.reg) / k.n, two = r.mode === 'two' ? { landCost: (k.land + k.reg) / k.n, landSell, buildCost: (build + N(r.ads) * 1e5) / k.n, buildSell: sell - landSell, kat: k.v.kprice * (1 + lp), psf: k.v.rate * (1 + bp), even: Math.ceil((k.land + k.reg) / landSell - 1e-9), at: m => m * landSell - k.land - k.reg } : null
-  return { two, k, base, each, cpsf: each / k.v.size, sell, spsf: sell / k.v.size, one: sell - each, pct: (sell - each) / each * 100, net: sell * k.n - base, even: sell > 0 ? Math.ceil(base / sell - 1e-9) : 0, at: m => ({ m, in: m * sell, net: m * sell - base }), fee: Math.max(0, (sell - k.total / k.n - 1) / 1e5) }
+  const k = cost({ ...c, fee: 0 }), up = x => Math.ceil(x / 1000 - 1e-6) * 1000, old = r.mode === 'pct' || r.mode === 'psf', ads = N(r.ads) * 1e5, build = k.con + k.lump + k.cont, base = k.total + ads, each = base / k.n, val = N(r.val), lp = N(r.lp) / 100, bp = old ? 0 : N(r.bp) / 100
+  const landCost = (k.land + k.reg) / k.n, buildCost = (build + ads) / k.n, want = r.mode === 'two' ? k.land * lp / k.n : r.mode === 'psf' ? k.v.size * val : r.mode === 'pct' ? each * val / 100 : val * 1e5, split = k.land > 0
+  let landSell = N(r.land) > 0 ? Math.round(N(r.land) * 100) * 1000 : up(landCost + want), buildSell = up(buildCost + build * bp / k.n); const sell = landSell + buildSell; if (!split) { landSell = sell; buildSell = 0 }
+  const two = { landCost, landSell, buildCost, buildSell, kat: k.v.katha ? (landSell * k.n - k.reg) / k.v.katha / 1e5 : 0, psf: k.v.rate * (1 + bp), even: landSell > 0 ? Math.ceil((k.land + k.reg) / landSell - 1e-9) : 0, landNet: landSell * k.n - k.land - k.reg, buildNet: buildSell * k.n - build - ads, at: m => m * landSell - k.land - k.reg }
+  return { two, split, k, base, each, cpsf: each / k.v.size, sell, spsf: sell / k.v.size, one: sell - each, pct: (sell - each) / each * 100, net: sell * k.n - base, even: sell > 0 ? Math.ceil(base / sell - 1e-9) : 0, at: m => ({ m, in: m * sell, net: m * sell - base }), fee: Math.max(0, (sell - k.total / k.n - 1) / 1e5) }
 }
 /** সাইটে শেয়ারের যে দাম দেখা যায়; লাভের অঙ্ক বা শতাংশ এখানে আসে না। onlyPrice হলে ভাগও আসে না */
 export function pubCost(p) {
-  const k = cost(p.c), z = p.pr?.mode === 'two' ? profit(p.c, p.pr).two : null, o = z ? { land: Math.round(z.landSell / 1000) * 1000, con: 0, fee: 0 } : { land: Math.round((k.land + k.reg) / k.n), con: Math.round((k.con + k.lump + k.cont) / k.n), fee: k.fee }; if (z) o.con = k.share - o.land; if (p.onlyPrice || o.con < 0) o.land = o.con = o.fee = 0
-  return { ...o, share: k.share, psf: Math.round(k.psf), size: k.v.size, n: k.n }
+  const k = cost(p.c), z = profit(p.c, prOf(p)), land = z.two.landSell
+  return { land, con: Math.max(0, k.share - land), fee: 0, share: k.share, psf: Math.round(k.psf), size: k.v.size, n: k.n }
 }
-/** তলা অনুযায়ী দাম: উপরের তলায় বাড়তি যোগ হয়, মোট একই থাকে */
-export const flatPrice = (k, floor) => Math.round((k.share + (floor - (k.v.floors + 1) / 2) * k.v.step * 1000) / 1000) * 1000
-export const PAY0 = { book: 5, down: 30, months: 30, every: 1, hand: 5, start: '' }
+/** একটি ফ্ল্যাটের জমির শেয়ার কত; উপরের তলায় বাড়তি যোগ হয়, মোট একই থাকে */
+export const flatPrice = (p, floor) => { const z = profit(p.c, prOf(p)), v = z.k.v; return Math.round((z.two.landSell + (floor - (v.floors + 1) / 2) * v.step * 1000) / 1000) * 1000 }
+/** জমির শেয়ারের কিস্তি: জমির টাকা আগে উঠে আসে, তাই অল্প সময়ে */
+export const PAY0 = { book: 5, down: 50, months: 3, every: 1, hand: 0, start: '' }
 const plus = (d, m) => { const [y, a, b] = d.split('-').map(Number), last = new Date(Date.UTC(y, a - 1 + m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, a - 1 + m, Math.min(b, last))).toISOString().slice(0, 10) }
-/** একটি শেয়ারের কিস্তির তালিকা; যোগফল ঠিক শেয়ারের দামের সমান */
+/** জমির শেয়ারের কিস্তির তালিকা; যোগফল ঠিক জমির শেয়ারের দামের সমান */
 export function schedule(share, p, day) {
   const g = k => p && p[k] !== undefined && p[k] !== '' ? N(p[k]) : PAY0[k], d0 = /^\d{4}-\d\d-\d\d$/.test(p?.start || '') ? p.start : day, r = x => Math.round(x / 1000) * 1000
   // ভাঙতি অংশ প্রথম বড় কিস্তিতে যায়, যাতে বাকি সব কিস্তি সমান থাকে
   const book = Math.min(share, g('book') * 1e5), down = Math.min(share - book, r(share * g('down') / 100)), every = Math.max(1, Math.round(g('every'))), months = Math.min(120, Math.round(g('months'))), hand = Math.min(share - book - down, r(share * g('hand') / 100)), n = Math.floor(months / every)
-  const L = [{ bn: 'বুকিং', en: 'Booking', date: d0, amount: book }, { bn: 'প্রথম বড় কিস্তি', en: 'Down payment', date: plus(d0, 1), amount: down }]; const left = share - book - down - hand
-  if (n < 1) L[1].amount += left; else { const one = Math.floor(left / n / 1000) * 1000; L[1].amount += left - one * n; for (let i = 1; i <= n; i++) L.push({ bn: 'কিস্তি ' + bnT(i), en: 'Instalment ' + i, i, date: plus(d0, 1 + i * every), amount: one }) }
-  L.push({ bn: 'ফ্ল্যাট বুঝে নেওয়ার সময়', en: 'At handover', date: plus(d0, months + 2), amount: hand }); return L.filter(x => x.amount > 0)
+  const L = [{ bn: 'বুকিং', en: 'Booking', date: d0, amount: book }, { bn: 'জমির বড় কিস্তি', en: 'Land down payment', date: plus(d0, 1), amount: down }]; const left = share - book - down - hand
+  if (n < 1) L[1].amount += left; else { const one = Math.floor(left / n / 1000) * 1000; L[1].amount += left - one * n; for (let i = 1; i <= n; i++) L.push({ bn: 'জমির কিস্তি ' + bnT(i), en: 'Land instalment ' + i, i, date: plus(d0, 1 + i * every), amount: one }) }
+  L.push({ bn: 'জমির শেষ কিস্তি', en: 'Last land payment', date: plus(d0, months + 2), amount: hand }); return L.filter(x => x.amount > 0)
 }
+
+/** নির্মাণের টাকার শর্ত, সবাই মিলে ঠিক করার পর বসে। way: once = একবারে, kist = কিস্তিতে */
+export const BT0 = { way: 'kist', down: '10', months: '24', every: '1', start: '' }
+const isD = d => /^\d{4}-\d\d-\d\d$/.test(d || '')
+export function buildPlan(total, bt, day) {
+  const b = { ...BT0, ...bt }, d0 = isD(b.start) ? b.start : day; if (b.way === 'once') return [{ bn: 'নির্মাণ খরচ, একবারে', en: 'Construction, one payment', date: d0, amount: total }].filter(x => x.amount > 0)
+  const ev = Math.min(24, Math.max(1, Math.round(N(b.every)) || 1)), n = Math.max(1, Math.floor(Math.min(120, Math.round(N(b.months)) || 1) / ev)), down = Math.min(total, Math.round(total * Math.min(100, N(b.down)) / 100 / 1000) * 1000), one = Math.floor((total - down) / n / 1000) * 1000, rest = total - down - one * n
+  const L = down ? [{ bn: 'নির্মাণের প্রথম টাকা', en: 'First construction payment', date: d0, amount: down + rest }] : []; for (let i = 1; i <= n; i++) L.push({ bn: 'নির্মাণ কিস্তি ' + bnT(i), en: 'Construction instalment ' + i, i, date: plus(d0, (down ? i : i - 1) * ev), amount: one + (!down && i === 1 ? rest : 0) })
+  return L.filter(x => x.amount > 0)
+}
+/** শর্ত বা খরচ বদলালে: তারিখ পেরোনো কিস্তি (kept) যেমন ছিল থাকে, বাকি টাকা সামনের কিস্তিতে সমান ভাগ হয় */
+export function rePlan(total, bt, day, kept = []) {
+  if (!kept.length) return buildPlan(total, bt, day); const left = total - kept.reduce((a, x) => a + (+x.amount || 0), 0), one = (bn, en, date, amount) => [{ bn, en, date, amount }]; if (!left) return []; if (left < 0) return one('নির্মাণ খরচ কমায় সমন্বয়', 'Construction cost adjustment', day, left)
+  const F = buildPlan(total, bt, day).filter(x => x.date > day); if (bt.way === 'once' || !F.length) return one('নির্মাণ খরচের বাকি', 'Rest of construction cost', F[0]?.date || plus(day, 1), left)
+  const q = Math.floor(left / F.length / 1000) * 1000, r = left - q * F.length, c = kept.filter(x => /কিস্তি/.test(x.title || x.bn)).length; return F.map((x, i) => ({ bn: 'নির্মাণ কিস্তি ' + bnT(c + i + 1), en: 'Construction instalment ' + (c + i + 1), i: c + i + 1, date: x.date, amount: q + (i ? 0 : r) })).filter(x => x.amount > 0)
+}
+/** নির্মাণ শুরুর পরে কেউ শেয়ার নিলে আগের কিস্তিগুলো এক সঙ্গে এক মাস পরে */
+export function latePlan(total, bt, day) { const L = buildPlan(total, bt, day), a = L.filter(x => x.date < day), s = a.reduce((t, x) => t + x.amount, 0); return s ? [{ bn: 'এ পর্যন্ত নির্মাণ খরচ', en: 'Construction so far', date: plus(day, 1), amount: s }, ...L.filter(x => x.date >= day)] : L }
+/** একজন মালিকের জমা আগে জমির টাকায়, তারপর নির্মাণে ধরা হয় */
+export function parts(P, paid) { const a = P.reduce((t, x) => t + (x.k === 'build' ? 0 : +x.amount || 0), 0), b = P.reduce((t, x) => t + (x.k === 'build' ? +x.amount || 0 : 0), 0), l = Math.min(a, Math.max(0, paid)); return { land: a, landPaid: l, build: b, buildPaid: Math.max(0, paid - l) } }
 
 /** মাসে মাসে টাকা: কত আসবে, কত লাগবে, হাতে কত থাকবে। lm = জমির টাকা কত মাসে দিতে হবে, sm = কত মাস পরে নির্মাণ শুরু, bm = নির্মাণ কত মাসে, pace = মাসে কয়টি শেয়ার বিক্রি।
  * জমির ২০% প্রথম মাসে (বায়না), বাকিটা lm মাসে ভাগ হয়, রেজিস্ট্রি শেষ মাসে */
-export function flow(c, r = {}, sched, day) {
+export function flow(c, r = {}, sched, day, bt) {
   const z = profit(c, r), k = z.k, or = (x, d) => x !== undefined && x !== '' ? Math.round(N(x)) : d, lm = Math.min(24, Math.max(1, or(r.lm, 3))), sm = Math.min(48, or(r.sm, 8)), bm = Math.min(72, Math.max(1, or(r.bm, Math.ceil((280 + 24 * k.v.floors) / 30)))), pace = Math.max(.1, N(r.pace) || 2), d0 = /^\d{4}-\d\d-\d\d$/.test(r.start || '') ? r.start : day
-  const pay = schedule(z.sell, { ...sched, start: d0 }, d0), months = d => (+d.slice(0, 4) - +d0.slice(0, 4)) * 12 + +d.slice(5, 7) - +d0.slice(5, 7), last = Math.max(sm + bm, Math.ceil(k.n / pace) + months(pay[pay.length - 1].date) + 1), inn = Array(last + 1).fill(0), out = Array(last + 1).fill(0), put = (a, m, x) => { a[Math.min(last, Math.max(0, m))] += x }
-  for (let i = 0; i < k.n; i++) for (const p of pay) put(inn, Math.floor(i / pace) + months(p.date), p.amount)
+  const pay = schedule(z.two.landSell, { ...sched, start: d0 }, d0), months = d => (+d.slice(0, 4) - +d0.slice(0, 4)) * 12 + +d.slice(5, 7) - +d0.slice(5, 7), B9 = z.split ? buildPlan(z.two.buildSell, bt || { down: 10, months: Math.max(6, bm) }, plus(d0, sm)).map(x => [Math.max(0, months(x.date)), x.amount]) : [], last = Math.max(sm + bm, Math.ceil(k.n / pace) + months(pay[pay.length - 1].date) + 1, ...B9.map(x => x[0])), inn = Array(last + 1).fill(0), out = Array(last + 1).fill(0), put = (a, m, x) => { a[Math.min(last, Math.max(0, m))] += x }
+  for (let i = 0; i < k.n; i++) { const at = Math.floor(i / pace); for (const p of pay) put(inn, at + months(p.date), p.amount); for (const [m, a] of B9) put(inn, m < at ? at + 1 : m, a) }
   put(out, 0, k.land * .2); for (let i = 1; i <= lm; i++) put(out, i, k.land * .8 / lm); put(out, lm, k.reg)
   for (let i = 0; i < 4; i++) put(out, lm + 1 + i, k.v.design * 1e5 / 4)
   for (let i = 0; i < bm; i++) put(out, sm + i, (k.con + k.cont) / bm); for (let i = 0; i < 3; i++) put(out, sm + Math.floor(bm * .7) + i, k.v.lift * 1e5 / 3), put(out, sm + bm - 1 - i, (k.v.util + k.v.other) * 1e5 / 3)

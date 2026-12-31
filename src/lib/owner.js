@@ -1,4 +1,5 @@
 import { json, sha } from './store.js'
+import { profit, prOf } from './biz.js'
 import { now, phoneOf, rnd, same, hash, limit, who } from './util.js'
 const cookie = (t, age) => `vpd_m=${t}; Path=/api/malik; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`
 /** শেয়ার মালিকের নিজের পাতা: নিজের কিস্তি আর প্রজেক্টের খোলা হিসাব; অন্য মালিকের নাম বা টাকা যায় না */
@@ -21,7 +22,7 @@ export async function owner(env, q, p, m) {
     const by = {}; for (const x of r) { const v = JSON.parse(x.v); (by[x.type] ||= []).push(x.type === 'cost' ? { id: x.id, date: x.date, title: v.title, amount: v.amount } : x.type === 'flat' ? { id: x.id, date: x.date, floor: v.floor, unit: v.unit, size: v.size, price: v.price, status: v.status } : { id: x.id, date: x.date, mid: x.mid, ...v }) } for (const x of by.pay || []) { delete x.memo; delete x.by }
     // নিজের আলাদা কিস্তি থাকলে শুধু সেটি যায়; সাইট ও অ্যাপ শেয়ার দিয়ে গুণ করে, তাই আগে ভাগ করা হয়
     if (by.plan) { const own = by.plan.filter(x => x.mid), k = +me.share || 1; by.plan = (own.length ? own.map(x => ({ ...x, amount: String(+x.amount / k) })) : by.plan).map(({ mid, flat, ...x }) => x) }
-    const P = pr[0] ? JSON.parse(pr[0].v) : {}; return json({ me: { name: me.name, share: +me.share || 1 }, project: [P.nameBn || '', P.nameEn || ''], ...by, votes: vt, mine })
+    const P = pr[0] ? JSON.parse(pr[0].v) : {}; const z = P.c && P.showCost ? profit(P.c, prOf(P)) : null; return json({ me: { name: me.name, share: +me.share || 1 }, est: z?.split && !P.bt ? z.two.buildSell : 0, project: [P.nameBn || '', P.nameEn || ''], ...by, votes: vt, mine })
   }
   return json({ e: 'none' }, 404)
 }

@@ -8,7 +8,9 @@ export const ROOM = { living: ['বসার ঘর', 'Living'], dining: ['খ�
 export const RAIL = { glass: ['কাচের', 'Glass'], steel: ['লোহার', 'Steel'], wall: ['দেয়াল', 'Solid'] }
 export const IMG = { land: 'জমির ছবি', top: 'উপর থেকে জমি (ম্যাপ বা ড্রোন)', front: 'ভবনের ছবি বা নকশা', plan: 'ফ্ল্যাটের নকশা', draw: 'প্রকৌশলীর আঁকা পাতা', other: 'অন্য' }
 /** অ্যাডমিন যা রাখে ও বাইরে যা যায়; আসল লেখা (src) কখনো বাইরে যায় না */
-export const KEYS = { w: 6, l: 6, road: 6, roadB: 6, roadL: 6, roadR: 6, corner: 1, face: 2, beds: 2, baths: 2, balc: 2, base: 1, rail: 5, rooms: 700, map: 60, pf: 1, hid: 1 }
+/** ভবনের ধরন: নাম, English, এক লাইনে কী আছে */
+export const STYLE = { glass: ['ফিউচার গ্লাস', 'Future Glass', 'ঢেউ খেলানো বারান্দা, বড় কাচ', 'Flowing balconies, tall glass'], green: ['গ্রিন টাওয়ার', 'Green Tower', 'প্রতি তলায় গাছ, পাথর ও কাঠ', 'Planted terraces, stone and wood'], classic: ['ক্লাসিক লাক্সারি', 'Classic Luxury', 'খিলান জানালা, পাথরের নকশা', 'Arched windows, carved stone'], '': ['সাধারণ', 'Standard', 'এখনকার চেনা নকশা', 'The usual look'] }
+export const KEYS = { style: 7, w: 6, l: 6, road: 6, roadB: 6, roadL: 6, roadR: 6, corner: 1, face: 2, beds: 2, baths: 2, balc: 2, base: 1, rail: 5, rooms: 700, map: 60, pf: 1, hid: 1 }
 
 /** বাংলা, ইংরেজি বা মেশানো লেখা থেকে তথ্য। শুধু যা লেখা আছে তা-ই ফেরত দেয় */
 export function parse(src) {
@@ -51,7 +53,7 @@ export function parse(src) {
   o.sched.book = mon('(?:বুকিং|booking)'); if (o.sched.book > 500) o.sched.book /= 1e5
   o.c.fee = mon('(?:সার্ভিস(?:\\s*চার্জ)?|সেবা|service(?:\\s*charge)?)'); if (o.c.fee > 500) o.c.fee /= 1e5
   o.c.rate = g(new RegExp('(?:নির্মাণ|নির্মাণ খরচ|construction(?:\\s*cost)?|nirman)\\s*(?:খরচ|khoroch|cost)?\\s*(?:প্রতি\\s*(?:বর্গ\\s*ফুট|স্কয়ার\\s*ফিট)|per\\s*(?:sqft|sft))?\\s*[:=]?\\s*(\\d{4,5})', 'i'))
-  o.sched.down = g(/(?:ডাউন\s*পেমেন্ট|down\s*payment|প্রথম\s*কিস্তি)\s*[:=]?\s*(\d+)\s*(?:%|শতাংশ|ভাগ|percent)/i); o.sched.months = g(/(\d+)\s*(?:টি|টা|ta|ti)?\s*(?:মাস(?:ে|ের)?|mas(?:er|e)?|months?|মাসিক)\s*(?:কিস্তি|kisti|instal)?/i, /(\d+)\s*(?:টি|টা|ta|ti)?\s*(?:কিস্তি|kisti|instal)/i); if (o.sched.months > 120) o.sched.months = 0
+  o.sched.down = g(/(?:ডাউন\s*পেমেন্ট|down\s*payment|প্রথম\s*কিস্তি)\s*[:=]?\s*(\d+)\s*(?:%|শতাংশ|ভাগ|percent)/i); o.sched.months = g(/(\d+)\s*(?:টি|টা|ta|ti)?\s*(?:মাস(?:ে|ের)?|mas(?:er|e)?|months?|মাসিক)\s*(?:কিস্তি|kisti|instal)?/i, /(\d+)\s*(?:টি|টা|ta|ti)?\s*(?:কিস্তি|kisti|instal)/i); if (o.sched.months > 12) o.sched.months = 0 // লম্বা কিস্তি নির্মাণের, সেটা পরে ঠিক হয়
   const fe = []; for (const [r, b, e] of [['জেনারেটর|generator', 'জেনারেটর', 'Generator'], ['সিসি\\s*(?:ক্যামেরা|টিভি)|cc\\s*(?:tv|camera)', 'সিসি ক্যামেরা', 'CCTV'], ['ইন্টারকম|intercom', 'ইন্টারকম', 'Intercom'], ['দারোয়ান|গার্ড|guard|security', 'সার্বক্ষণিক নিরাপত্তা', 'Security guard'], ['ফায়ার|অগ্নি|fire', 'আগুন নেভানোর ব্যবস্থা', 'Fire safety'], ]) if (yes(r.replace(/য়/g, 'য়'))) fe.push([b, e])
   if (fe.length) { o.featBn = fe.map(x => x[0]).join('\n'); o.featEn = fe.map(x => x[1]).join('\n') }
   for (const q of ['c', 'b', 'd3', 'sched']) for (const k in o[q]) if (!o[q][k]) delete o[q][k]; else o[q][k] = String(o[q][k])
@@ -89,7 +91,7 @@ export function shape(d) {
   for (let i = 0; i < units; i++) { const back = r === 2 && i >= c, k = back ? i - c : i, last = back && units % 2 && c > 1; F.push({ i, u: String.fromCharCode(65 + i), x: -W / 2 + k * fw + (last ? fw / 2 * (c - (units - c)) : 0), z: back ? -D / 2 : D / 2, back, w: fw, d: fd, L: !last && k === 0, R: !last && k === c - 1 }) }
   const cz = r === 1 ? -D / 2 + st / 2 : 0 // সিঁড়ি ও লিফটের ফালি
   const rr = N('roadR') || (d.corner === '1' && !N('roadL') ? road / FT * .8 : 0), rd = { f: road, b: clamp(N('roadB'), 0, 100) * FT, l: clamp(N('roadL'), 0, 100) * FT, r: clamp(rr, 0, 100) * FT }
-  return { rd, w, l, katha: katha || Math.round(w * l / KATHA * 10) / 10, pw, pl, road, floors, units, size, c, r, W, D, fw, fd, st, cz, F, over, cover: Math.round(W * D / (pw * pl) * 100), bz: (1.7 - 1.2) / -2, fh: 3.05, gh: 3.6, nb: d.balc === undefined || d.balc === '' ? 2 : clamp(+d.balc || 0, 0, 4), rooms: rooms(d, fw, fd) }
+  return { style: STYLE[d.style] ? d.style : '', rd, w, l, katha: katha || Math.round(w * l / KATHA * 10) / 10, pw, pl, road, floors, units, size, c, r, W, D, fw, fd, st, cz, F, over, cover: Math.round(W * D / (pw * pl) * 100), bz: (1.7 - 1.2) / -2, fh: 3.05, gh: 3.6, nb: d.balc === undefined || d.balc === '' ? 2 : clamp(+d.balc || 0, 0, 4), rooms: rooms(d, fw, fd) }
 }
 /** ঘর খুব সরু হয়ে যাচ্ছে কি না */
 export const tight = s => s.rooms.some(r => /bed|master|living/.test(r.t) && Math.min(r.w, r.h) < 2.35)
@@ -109,8 +111,8 @@ export function roofPlan(s, x) {
 export const balcs = s => s.rooms.filter(r => r.r === 0).sort((a, b) => (b.t === 'living') - (a.t === 'living') || (b.t === 'master') - (a.t === 'master')).slice(0, s.nb)
 /** বাইরের জানালা: সামনের দেয়াল (u ধরে) ও পাশের দেয়াল (v ধরে)। নকশা, বাইরের দেয়াল ও ভেতর তিনটিই এটি নেয় */
 export function wins(s) {
-  const B = balcs(s), front = s.rooms.filter(r => r.r === 0).map(r => { const bal = B.includes(r), w = r.w * (bal ? .62 : .5), c = r.x + r.w / 2; return { a: c - w / 2, b: c + w / 2, lo: bal ? .06 : .85, hi: bal ? 2.35 : 2.3, k: 'win', bal, r } })
-  const side = R => s.rooms.filter(r => R ? r.x + r.w > s.fw - .05 : r.x < .05).map(r => { const w = r.t === 'bath' ? .55 : r.t === 'kitchen' ? 1 : r.t === 'corr' ? .6 : Math.min(1.6, r.h * .46), c = r.y + r.h / 2; return { a: c - w / 2, b: c + w / 2, lo: r.t === 'bath' ? 1.55 : r.t === 'kitchen' ? 1.1 : .85, hi: 2.3, k: 'win', r } })
+  const B = balcs(s), front = s.rooms.filter(r => r.r === 0).map(r => { const bal = B.includes(r), g = s.style === 'glass' ? .82 : s.style === 'green' ? .74 : 0, w = r.w * (g || (bal ? .62 : .5)), c = r.x + r.w / 2 - (s.style === 'glass' ? r.w * .03 : 0); return { a: c - w / 2, b: c + w / 2, lo: g || bal ? .06 : s.style ? .4 : .85, hi: g ? 2.62 : bal ? 2.35 : 2.3, k: 'win', bal, r } })
+  const side = R => s.rooms.filter(r => R ? r.x + r.w > s.fw - .05 : r.x < .05).map(r => { const w = r.t === 'bath' ? .55 : r.t === 'kitchen' ? 1 : r.t === 'corr' ? .6 : s.style && s.style !== 'classic' ? Math.min(2.7, r.h * .68) : Math.min(1.6, r.h * .46), c = r.y + r.h / 2, g = s.style && s.style !== 'classic'; return { a: c - w / 2, b: c + w / 2, lo: r.t === 'bath' ? 1.55 : r.t === 'kitchen' ? 1.1 : g ? .06 : s.style ? .4 : .85, hi: g ? 2.62 : 2.3, k: 'win', r } })
   return { front, L: side(0), R: side(1) }
 }
 /** ফ্ল্যাটের ভেতরের দেয়াল আর দরজা। ax 'u' মানে সামনের দেয়ালের সমান্তরাল */

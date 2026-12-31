@@ -1,5 +1,5 @@
 import { AREAS, DEF } from './text.js'
-import { pubProp, cost, pubCost, schedule } from './biz.js'
+import { pubProp, pubCost, schedule, profit, prOf } from './biz.js'
 import { pub3 } from './d3.js'
 import GUIDES from '../../content/guides.json'
 const FIRST = 5 // শুরুতে একসঙ্গে যতগুলো লেখা থাকে, তারপর দিনে একটি
@@ -8,9 +8,9 @@ const add = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0,
 let memo = null, at = 0
 /** প্রজেক্টের ভেতরের হিসাব বাইরে যায় না; অ্যাডমিন যা দেখাতে বলেছেন শুধু সেটুকু যায় */
 function pubProject(p, day) {
-  const { c, b, sched, showCost, showPay, showB, show3, onlyPrice, pr, d3, src, memo, stage, terms, plot, ...o } = p, k = c && (showCost || showPay) ? cost(c) : null
-  if (showCost && k) o.cost = pubCost(p)
-  if (showPay && k) o.pay = schedule(k.share, sched, day)
+  const { c, b, sched, showCost, showPay, showB, show3, onlyPrice, pr, bt, sty, d3, src, memo, stage, terms, plot, ...o } = p, k = c && (showCost || showPay) ? profit(c, prOf(p)) : null, tm = bt && k?.split ? { way: bt.way, months: bt.months, every: bt.every, start: bt.start } : null
+  if (showCost && k) o.cost = { ...pubCost(p), terms: tm || undefined }
+  if (showPay && k) o.pay = schedule(k.two.landSell, sched, day)
   if (showB && b) o.b = { ...b, floors: b.floors || c?.floors, units: b.units || c?.units }
   if (show3) o.d = pub3(p)
   return o
