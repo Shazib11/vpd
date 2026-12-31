@@ -53,7 +53,7 @@ export const KATHA = [['৩ কাঠার কম','Under 3 katha'],['৩ থ�
 export const ROADS = [['১২ ফুটের কম','Under 12 ft'],['১২ থেকে ২০ ফুট','12 to 20 ft'],['২০ ফুটের বেশি','Over 20 ft']]
 export const DEF = { phone:'01918444433', addressBn:'নূরের চালা, ঢাকা ১২১২', addressEn:'Nurer Chala, Dhaka 1212', facebook:'https://www.facebook.com/vatarabasigroup/',
  heroBn:'নিজেদের ফ্ল্যাট\nনিজেরাই বানাবো', heroEn:'Our own flats,\nbuilt by ourselves', subBn:'কয়েকজন মিলে জমি কিনি, সবাই মিলে ভবন তুলি, যার যার ফ্ল্যাট বুঝে নিই। এটাই ল্যান্ড শেয়ার।', subEn:'We buy land together, raise the building together, and each take our own flat. That is land share.',
- noticeBn:'', noticeEn:'', areas:'', pixel:'', gsc:'', bing:'', play:'', daily:true, fbAuto:true, visits:true, aboutBn:'', aboutEn:'', ownerBn:'', ownerEn:'', roleBn:'', roleEn:'', ownerImg:'', officeImg:'', license:'', hoursBn:'', hoursEn:'', map:'', start:'2026-12-27' }
+ noticeBn:'', noticeEn:'', areas:'', pixel:'', gsc:'', bing:'', play:'', daily:true, fbAuto:true, visits:true, aboutBn:'', aboutEn:'', ownerBn:'', ownerEn:'', roleBn:'', roleEn:'', ownerImg:'', officeImg:'', license:'', hoursBn:'', hoursEn:'', map:'', payto:'', start:'2026-12-27' }
 export const SITE = 'https://vpdproperties.pages.dev'
 // "প্রশ্ন করুন" ঘরের তৈরি উত্তর: [প্রশ্ন, English, উত্তর, answer, লিংক, যে শব্দে মেলে]
 export const HELP = [

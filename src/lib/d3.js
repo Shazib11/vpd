@@ -154,7 +154,7 @@ export function pub3(p, x) {
   const o = {}; for (const k in KEYS) if (p.d3?.[k]) o[k] = p.d3[k]
   for (const k of ['katha', 'floors', 'units', 'size']) o[k] = p.c?.[k] || p.b?.[k] || ''
   for (const k of ['col', 'ground', 'roof', 'lifts']) o[k] = p.b?.[k] || ''
-  o.imgs = p.d3?.imgs || []; o.walls = p.d3?.walls || ''; o.crop = p.d3?.crop || ''; o.start = p.sched?.start || ''; return Object.assign(o, x)
+  o.imgs = p.d3?.imgs || []; o.walls = p.d3?.walls || ''; o.crop = p.d3?.crop || ''; o.start = p.sched?.start || ''; o.x = [...Object.keys(p.c?.ex || {}), ...(p.d3?.x || [])]; return Object.assign(o, x)
 }
 /** নমুনা পাতা /3d/ */
 export const DEMO = `প্রজেক্টের নাম: নমুনা ভবন

@@ -15,22 +15,56 @@ const N = x => { const n = parseFloat(String(x ?? '').replace(/[০-৯]/g, d =>
 /** প্রজেক্টের খরচ। শুরুর সংখ্যাগুলো উদাহরণ, নিজের দর বসাতে হয় */
 export const COST0 = { katha: 5, kprice: 60, reg: 10, floors: 8, units: 2, size: 1200, extra: 0, rate: 2600, design: 5, lift: 35, util: 15, other: 0, cont: 5, fee: 0, owner: 0, step: 0, btot: 0 }
 export const COSTK = Object.keys(COST0)
+/** আলাদা সুবিধা: [নাম, English, কোথায় (r ছাদ, b ভবন), শুরুর দাম লাখে (v = cost-এর মাপ), দামের উৎস]। দাম ডিসেম্বর ২০২৬-এ নেটে দেখা; উৎস ফাঁকা মানে নির্ভরযোগ্য দর মেলেনি, আন্দাজ */
+export const XTRA = {
+  lift: ['লিফট', 'Lift', 'b', 17, 'একটি ৬ থেকে ৮ জনের লিফট, নেটে ১৩ থেকে ১৮ লাখ'],
+  gen: ['জেনারেটর', 'Generator', 'b', 18, '১০০ কেভিএ, নেটে ১২ থেকে ২৩ লাখ'],
+  sub: ['নিজস্ব সাবস্টেশন', 'Own substation', 'b', 10, '২৫০ কেভিএ, নেটে ৯ থেকে ১০.৫ লাখ'],
+  fire: ['আগুন নেভানোর ব্যবস্থা', 'Fire safety', 'b', 8, 'নেটে ১ থেকে ১৭ লাখ, ভবন অনুযায়ী অনেক বদলায়'],
+  cctv: ['সিসি ক্যামেরা', 'CCTV', 'b', .8, '১৬ ক্যামেরা, নেটে ৪৬ থেকে ৯১ হাজার'],
+  inter: ['ইন্টারকম', 'Intercom', 'b', v => v.floors * v.units * .15, 'প্রতি ফ্ল্যাটে ১৫ হাজার, নেটে ১৪ থেকে ১৬ হাজার'],
+  lock: ['স্মার্ট দরজার তালা', 'Smart door locks', 'b', v => v.floors * v.units * .17, 'প্রতি ফ্ল্যাটে ১৭ হাজার, নেটে ৮ থেকে ২০ হাজার'],
+  lobby: ['সাজানো লবি', 'Finished lobby', 'b', 10, '৫০০ বর্গফুট, নেটে বর্গফুট ১,৮০০ থেকে ২,৫০০ টাকা'],
+  marble: ['ফ্ল্যাটে মার্বেল মেঝে', 'Marble floors', 'b', v => v.floors * v.units * v.size * .5 * 550 / 1e5, 'প্রতি ফ্ল্যাটের অর্ধেক মেঝে, নেটে বর্গফুট ২৮০ থেকে ১,৮৫০ টাকা, বসানো বাদে'],
+  fount: ['ঢোকার মুখে ফোয়ারা', 'Entrance fountain', 'b', 3, 'নেটে ১.৫ থেকে ৪ লাখ'],
+  lawn: ['সামনের বাগান', 'Front garden', 'b', 2, ''],
+  gate: ['বড় গেট ও দারোয়ানের ঘর', 'Main gate and guard room', 'b', 4, ''],
+  glow: ['ভবনের বাইরের আলো', 'Facade lighting', 'b', 3, ''],
+  ev: ['গাড়ি চার্জ দেওয়ার জায়গা', 'Car charging point', 'b', 1.6, '২টি চার্জার, নেটে একটি ৬০ হাজার থেকে ১ লাখ'],
+  tube: ['গভীর নলকূপ ও পানির ট্যাংক', 'Deep well and water tank', 'b', 6, ''],
+  pool: ['সুইমিং পুল', 'Swimming pool', 'r', 22, 'নেটে ১২ থেকে ৪০ লাখ'],
+  gym: ['জিম', 'Gym', 'r', 8, 'ট্রেডমিল ও যন্ত্রের নেটের দাম থেকে হিসাব'],
+  garden: ['ছাদবাগান', 'Rooftop garden', 'r', 5, ''],
+  hall: ['কমিউনিটি রুম', 'Community room', 'r', 12, '৬০০ বর্গফুট, নেটে সাজানোর দর বর্গফুট ২,০০০ টাকা'],
+  seat: ['বসার জায়গা', 'Seating area', 'r', 2, ''],
+  bbq: ['বারবিকিউ', 'Barbecue', 'r', 1, ''],
+  play: ['বাচ্চাদের খেলার জায়গা', 'Children’s play area', 'r', 3, ''],
+  pray: ['নামাজের জায়গা', 'Prayer space', 'r', 3, ''],
+  wash: ['কাপড় শুকানোর জায়গা', 'Drying area', 'r', .5, ''],
+  solar: ['সোলার প্যানেল', 'Solar panels', 'r', 6, '১০ কিলোওয়াট, নেটে ৪.৫ থেকে ৭ লাখ']
+}
+/** বেছে নেওয়া সুবিধার তালিকা: c.ex = { pool: '22' } দাম লাখে, c.exo = নিজে যোগ করা, প্রতি লাইনে "নাম|লাখ" */
+export function extras(c) {
+  const L = []; for (const k in XTRA) if (c?.ex && Object.hasOwn(c.ex, k)) L.push({ k, bn: XTRA[k][0], en: XTRA[k][1], lakh: N(c.ex[k]) })
+  String(c?.exo || '').split('\n').forEach(l => { const [a, b] = l.split('|'); if (a?.trim() && b !== undefined) L.push({ k: 'o:' + a.trim(), bn: a.trim(), en: a.trim(), lakh: N(b) }) }); return L
+}
+export const xprice = (k, c, lifts = 1) => { const p = XTRA[k][3], v = typeof p === 'function' ? p(cost(c).v) : k === 'lift' ? p * Math.max(1, N(lifts)) : p; return String(+v.toFixed(2)) }
 export function cost(c) {
   const v = {}; for (const k of COSTK) v[k] = c && c[k] !== undefined && c[k] !== '' ? N(c[k]) : COST0[k]
   v.floors = Math.min(30, Math.max(1, Math.round(v.floors))); v.units = Math.min(12, Math.max(1, Math.round(v.units)))
   const all = v.floors * v.units, n = Math.max(1, all - Math.round(v.owner)), land = v.katha * v.kprice * 1e5, reg = land * v.reg / 100
-  const T = v.btot * 1e5, area = (v.floors + 1) * v.units * v.size * (1 + v.extra / 100), lump0 = (v.design + v.lift + v.util + v.other) * 1e5, lump = T ? Math.min(T, lump0) : lump0, con = T ? T - lump : area * v.rate, cont = T ? 0 : (con + lump) * v.cont / 100 // btot: নির্মাণের আসল মোট খরচ জানা হলে
+  const T = v.btot * 1e5, ext = extras(c).reduce((a, x) => a + x.lakh, 0) * 1e5, area = (v.floors + 1) * v.units * v.size * (1 + v.extra / 100), lump0 = (v.design + v.lift + v.util + v.other) * 1e5 + ext, lump = T ? Math.min(T, lump0) : lump0, con = T ? T - lump : area * v.rate, cont = T ? 0 : (con + lump) * v.cont / 100 // btot: নির্মাণের আসল মোট খরচ জানা হলে
   const total = land + reg + con + lump + cont, share = Math.ceil((total / n + v.fee * 1e5) / 1000) * 1000
-  return { v, all, n, land, reg, area, con, lump, cont, total, fee: v.fee * 1e5, share, psf: v.size ? share / v.size : 0 }
+  return { v, all, n, land, reg, area, con, lump, ext, cont, total, fee: v.fee * 1e5, share, psf: v.size ? share / v.size : 0 }
 }
 /** লাভ লোকসান। টাকা দুই ভাগে আসে: আগে জমির শেয়ার (কেনা দাম + রেজিস্ট্রি + জমির লাভ), পরে নির্মাণের ভাগ (সব খরচ + নির্মাণের লাভ)।
- * mode: two = জমির কেনা দামের উপর lp%, tk = প্রতি শেয়ারে লাখ; নির্মাণে দুটোতেই bp%। pct, psf পুরোনো। land দিলে সেটিই জমির শেয়ারের দাম।
+ * mode: two = জমির কেনা দামের উপর lp%, tk = প্রতি শেয়ারে লাখ, sum = সব জমির উপর মোট লাখ (tot); নির্মাণে দুটোতেই bp%। pct, psf পুরোনো। land দিলে সেটিই জমির শেয়ারের দাম।
  * অবিক্রীত শেয়ারের খরচও নিজের ঘাড়ে ধরা হয় */
-export const PR0 = { mode: 'two', lp: '30', bp: '10', val: '', land: '', ads: '', lm: '', sm: '', bm: '', pace: '', start: '' }
+export const PR0 = { mode: 'two', lp: '30', bp: '10', val: '', tot: '', land: '', ads: '', lm: '', sm: '', bm: '', pace: '', start: '' }
 export const prOf = p => ({ ...PR0, ...(p?.pr || { mode: 'tk', val: p?.c?.fee || '', bp: '0' }) })
 export function profit(c, r = {}) {
   const k = cost({ ...c, fee: 0 }), up = x => Math.ceil(x / 1000 - 1e-6) * 1000, old = r.mode === 'pct' || r.mode === 'psf', ads = N(r.ads) * 1e5, build = k.con + k.lump + k.cont, base = k.total + ads, each = base / k.n, val = N(r.val), lp = N(r.lp) / 100, bp = old ? 0 : N(r.bp) / 100
-  const landCost = (k.land + k.reg) / k.n, buildCost = (build + ads) / k.n, want = r.mode === 'two' ? k.land * lp / k.n : r.mode === 'psf' ? k.v.size * val : r.mode === 'pct' ? each * val / 100 : val * 1e5, split = k.land > 0
+  const landCost = (k.land + k.reg) / k.n, buildCost = (build + ads) / k.n, want = r.mode === 'two' ? k.land * lp / k.n : r.mode === 'sum' ? N(r.tot) * 1e5 / k.n : r.mode === 'psf' ? k.v.size * val : r.mode === 'pct' ? each * val / 100 : val * 1e5, split = k.land > 0
   let landSell = N(r.land) > 0 ? Math.round(N(r.land) * 100) * 1000 : up(landCost + want), buildSell = up(buildCost + build * bp / k.n); const sell = landSell + buildSell; if (!split) { landSell = sell; buildSell = 0 }
   const two = { landCost, landSell, buildCost, buildSell, kat: k.v.katha ? (landSell * k.n - k.reg) / k.v.katha / 1e5 : 0, psf: k.v.rate * (1 + bp), even: landSell > 0 ? Math.ceil((k.land + k.reg) / landSell - 1e-9) : 0, landNet: landSell * k.n - k.land - k.reg, buildNet: buildSell * k.n - build - ads, at: m => m * landSell - k.land - k.reg }
   return { two, split, k, base, each, cpsf: each / k.v.size, sell, spsf: sell / k.v.size, one: sell - each, pct: (sell - each) / each * 100, net: sell * k.n - base, even: sell > 0 ? Math.ceil(base / sell - 1e-9) : 0, at: m => ({ m, in: m * sell, net: m * sell - base }), fee: Math.max(0, (sell - k.total / k.n - 1) / 1e5) }
@@ -83,7 +117,7 @@ export function flow(c, r = {}, sched, day, bt) {
   for (let i = 0; i < k.n; i++) { const at = Math.floor(i / pace); for (const p of pay) put(inn, at + months(p.date), p.amount); for (const [m, a] of B9) put(inn, m < at ? at + 1 : m, a) }
   put(out, 0, k.land * .2); for (let i = 1; i <= lm; i++) put(out, i, k.land * .8 / lm); put(out, lm, k.reg)
   for (let i = 0; i < 4; i++) put(out, lm + 1 + i, k.v.design * 1e5 / 4)
-  for (let i = 0; i < bm; i++) put(out, sm + i, (k.con + k.cont) / bm); for (let i = 0; i < 3; i++) put(out, sm + Math.floor(bm * .7) + i, k.v.lift * 1e5 / 3), put(out, sm + bm - 1 - i, (k.v.util + k.v.other) * 1e5 / 3)
+  for (let i = 0; i < bm; i++) put(out, sm + i, (k.con + k.cont) / bm); for (let i = 0; i < 3; i++) put(out, sm + Math.floor(bm * .7) + i, (k.v.lift * 1e5 + k.ext) / 3), put(out, sm + bm - 1 - i, (k.v.util + k.v.other) * 1e5 / 3)
   const ads = N(r.ads) * 1e5, am = Math.max(1, Math.ceil(k.n / pace)); for (let i = 0; i < am; i++) put(out, i, ads / am)
   let bal = 0; const L = inn.map((x, i) => ({ m: i, date: plus(d0.slice(0, 8) + '01', i), in: Math.round(x), out: Math.round(out[i]), bal: bal += x - out[i] })), low = L.reduce((a, x) => x.bal < a.bal ? x : a, { m: -1, bal: 0 })
   return { L, low, need: Math.max(0, -low.bal), lm, sm, bm, pace, net: bal, z }
@@ -97,12 +131,23 @@ export function plotCalc(x) {
   return { c, pr, z, max, gap: mk ? (z.spsf - mk) / mk * 100 : null }
 }
 /** খরচের খাত: [নাম, বাজেটের কোন ঘরে পড়ে] */
-export const CATS = { land: ['জমির দাম', 'land'], reg: ['রেজিস্ট্রি ও খাজনা', 'reg'], design: ['নকশা, মাটি পরীক্ষা, অনুমোদন', 'design'], rod: ['রড', 'con'], cement: ['সিমেন্ট', 'con'], brick: ['ইট ও ব্লক', 'con'], sand: ['বালু ও খোয়া', 'con'], labour: ['মিস্ত্রি ও শ্রমিক', 'con'], finish: ['টাইলস, দরজা, জানালা, রং', 'con'], elec: ['ইলেকট্রিক ও পানির লাইন', 'con'], build: ['নির্মাণের অন্যান্য', 'con'], lift: ['লিফট ও জেনারেটর', 'lift'], util: ['বিদ্যুৎ, পানি, গ্যাস সংযোগ', 'util'], sale: ['বিক্রি, মিডিয়া ও প্রচার', 'sale'], misc: ['অন্যান্য', 'misc'] }
+export const CATS = { land: ['জমির দাম', 'land'], reg: ['রেজিস্ট্রি ও খাজনা', 'reg'], design: ['নকশা, মাটি পরীক্ষা, অনুমোদন', 'design'], rod: ['রড', 'con'], cement: ['সিমেন্ট', 'con'], brick: ['ইট ও ব্লক', 'con'], sand: ['বালু ও খোয়া', 'con'], labour: ['মিস্ত্রি ও শ্রমিক', 'con'], finish: ['টাইলস, দরজা, জানালা, রং', 'con'], elec: ['ইলেকট্রিক ও পানির লাইন', 'con'], build: ['নির্মাণের অন্যান্য', 'con'], lift: ['লিফট ও জেনারেটর', 'lift'], extra: ['আলাদা সুবিধা', 'extra'], util: ['বিদ্যুৎ, পানি, গ্যাস সংযোগ', 'util'], sale: ['বিক্রি, মিডিয়া ও প্রচার', 'sale'], misc: ['অন্যান্য', 'misc'] }
 /** বাজেট বনাম আসল খরচ; খাত না লেখা পুরোনো খরচ "অন্যান্য"-তে পড়ে */
 export function budget(c, r, costs) {
-  const k = cost(c), B = [['land', 'জমির দাম', k.land], ['reg', 'রেজিস্ট্রি ও খাজনা', k.reg], ['design', 'নকশা ও অনুমোদন', k.v.design * 1e5], ['con', 'নির্মাণ', k.con], ['lift', 'লিফট ও জেনারেটর', k.v.lift * 1e5], ['util', 'বিদ্যুৎ, পানি, গ্যাস', k.v.util * 1e5], ['sale', 'বিক্রি ও প্রচার', N(r?.ads) * 1e5], ['misc', 'অন্যান্য ও হঠাৎ খরচ', k.v.other * 1e5 + k.cont]], got = {}
+  const k = cost(c), B = [['land', 'জমির দাম', k.land], ['reg', 'রেজিস্ট্রি ও খাজনা', k.reg], ['design', 'নকশা ও অনুমোদন', k.v.design * 1e5], ['con', 'নির্মাণ', k.con], ['lift', 'লিফট ও জেনারেটর', k.v.lift * 1e5], ['extra', 'আলাদা সুবিধা', k.ext], ['util', 'বিদ্যুৎ, পানি, গ্যাস', k.v.util * 1e5], ['sale', 'বিক্রি ও প্রচার', N(r?.ads) * 1e5], ['misc', 'অন্যান্য ও হঠাৎ খরচ', k.v.other * 1e5 + k.cont]], got = {}
   for (const x of costs) { const g = (CATS[x.cat] || CATS.misc)[1]; got[g] = (got[g] || 0) + (+x.amount || 0) }
   return B.map(([key, name, plan]) => ({ key, name, plan, got: got[key] || 0 }))
+}
+/** মালিকের রিপোর্ট: কোন কাজে পুরো ভবনে আর এক শেয়ারে কত। জমির কেনা দাম, রেজিস্ট্রি আর জমির লাভ এখানে কখনো আসে না, শুধু শেয়ারের দাম আসে। k = কত শেয়ার
+ * লিফট বা সুবিধার খরচ x.ex দিয়ে নিজের সারিতে, নইলে খাতের সারিতে পড়ে। fee = নির্মাণের উপর ঠিক হওয়া সেবা খরচ */
+export function report(p, costs, k = 1) {
+  const c = { ...COST0, ...p.c }, r = prOf(p), z = profit(c, r), n = z.k.n, G = {}, X = extras(c), v = z.k.v, R = [], bp = ['pct', 'psf'].includes(r.mode) ? 0 : N(r.bp), T = v.btot > 0
+  for (const x of costs) { const g = x.ex && X.some(e => e.k === x.ex) ? 'x:' + x.ex : CATS[x.cat] ? x.cat : 'misc'; if (g !== 'land' && g !== 'reg') G[g] = (G[g] || 0) + (+x.amount || 0) }
+  const row = (key, name, plan, ...cats) => { const got = cats.reduce((a, q) => a + (G[q] || 0), 0); for (const q of cats) delete G[q]; if (plan > 0 || got > 0) R.push({ key, name, plan: Math.round(plan * k / n), got: Math.round(got * k / n), all: Math.round(plan), allGot: Math.round(got) }) }
+  row('design', 'নকশা, মাটি পরীক্ষা, অনুমোদন', T ? 0 : v.design * 1e5, 'design'); row('con', T ? 'নির্মাণ, সব মিলিয়ে' : 'মূল নির্মাণ', T ? v.btot * 1e5 : z.k.con, 'rod', 'cement', 'brick', 'sand', 'labour', 'finish', 'elec', 'build'); row('lift', 'লিফট ও জেনারেটর', T ? 0 : v.lift * 1e5, 'lift')
+  for (const e of X) row('x:' + e.k, e.bn, T ? 0 : e.lakh * 1e5, 'x:' + e.k); row('extra', 'অন্য সুবিধা', 0, 'extra'); row('util', 'বিদ্যুৎ, পানি, গ্যাস সংযোগ', T ? 0 : v.util * 1e5, 'util'); row('sale', 'অফিস ও প্রচার', N(r.ads) * 1e5, 'sale'); row('misc', 'অন্যান্য ও হঠাৎ খরচ', T ? 0 : v.other * 1e5 + z.k.cont, 'misc')
+  const plan = R.reduce((a, x) => a + x.plan, 0), got = R.reduce((a, x) => a + x.got, 0), sell = z.split ? z.two.buildSell * k : 0, fee = z.split ? Math.max(0, sell - plan) : 0
+  return { R, n, bp, plan, got, fee, sell, feeGot: Math.round(got * bp / 100), land: z.two.landSell * k, split: z.split }
 }
 /** একজন মালিকের কিস্তি: নিজের আলাদা তালিকা থাকলে সেটি, না থাকলে সবার তালিকা শেয়ার দিয়ে গুণ */
 export const plansOf = (P, m) => { const own = P.filter(x => +x.mid === +m.id); return own.length ? own : P.filter(x => !+x.mid).map(x => ({ ...x, amount: String((+x.amount || 0) * (+m.share || 1)) })) }
@@ -111,7 +156,7 @@ export const plansOf = (P, m) => { const own = P.filter(x => +x.mid === +m.id); 
 export const ROOF = { garden: ['ছাদবাগান', 'Rooftop garden', 2], pool: ['সুইমিং পুল', 'Swimming pool', 2], hall: ['কমিউনিটি রুম', 'Community room', 2], seat: ['বসার জায়গা', 'Seating area', 1], bbq: ['বারবিকিউ', 'Barbecue', 1], gym: ['জিম', 'Gym', 1.2], play: ['বাচ্চাদের খেলার জায়গা', 'Children’s play area', 1.2], pray: ['নামাজের জায়গা', 'Prayer space', 1], wash: ['কাপড় শুকানোর জায়গা', 'Drying area', 1], solar: ['সোলার প্যানেল', 'Solar panels', 1] }
 export const roofs = x => [...new Set(String(x || '').split(','))].filter(k => Object.hasOwn(ROOF, k))
 /** ভবনে আর যা থাকতে পারে, এক চাপে বেছে নেওয়ার জন্য */
-export const EXTRA = [['জেনারেটর', 'Generator'], ['সিসি ক্যামেরা', 'CCTV'], ['সার্বক্ষণিক নিরাপত্তা', 'Security guard'], ['ইন্টারকম', 'Intercom'], ['আগুন নেভানোর ব্যবস্থা', 'Fire safety'], ['লাইনের গ্যাস', 'Piped gas'], ['গভীর নলকূপ ও পানির ট্যাংক', 'Deep well and water tank'], ['গাড়ি চার্জ দেওয়ার জায়গা', 'Car charging point'], ['সাজানো লবি', 'Finished lobby'], ['সাইকেল রাখার জায়গা', 'Bicycle parking'], ['দর্শনার্থীর পার্কিং', 'Visitor parking'], ['নিজস্ব সাবস্টেশন', 'Own substation']]
+export const EXTRA = [['সার্বক্ষণিক নিরাপত্তা', 'Security guard'], ['লাইনের গ্যাস', 'Piped gas'], ['সাইকেল রাখার জায়গা', 'Bicycle parking'], ['দর্শনার্থীর পার্কিং', 'Visitor parking']]
 /** সামনে থেকে ভবনের আঁকা ছবি: তলা, ইউনিট, নিচতলা, রং ও ছাদ অনুযায়ী বদলায় */
 export const LOOK = { col: { white: ['সাদা', '#e9e4d8', '#c9c2b2'], brick: ['ইটের লাল', '#a65a40', '#83422d'], wood: ['কাঠের বাদামি', '#9a6b42', '#76502f'], grey: ['ধূসর', '#8d979b', '#6c7579'], green: ['সবুজাভ', '#7f9a83', '#617a66'] }, ground: { park: 'গাড়ি রাখার জায়গা', shop: 'দোকান' } }
 export function bld(b, label = '') {

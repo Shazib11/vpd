@@ -1,0 +1,41 @@
+// কোম্পানির প্যাড: বিল ও রিপোর্ট আঁকে, PDF বা ছবি বানায়, ফোন থেকে সরাসরি পাঠায়। অ্যাডমিন আর মালিকের পাতা দুটোই এটি নেয়
+// doc = { t, no, date, co:[ঠিকানা, ফোন], to:[[নাম, মান]], cols:[…], rows:[[…] বা [শিরোনাম]], sum:[[নাম, টাকা, বড়?]], pay, notes:[…], sig:[…] }, সব লেখা আগেই সাজানো
+window.VPDPad = (function () {
+  const W = 1654, H = 2339, M = 118, INK = '#10231a', SOFT = '#4d6156', LEAF = '#005f2e', LIME = '#74b222', LINE = '#d3ddd5', bn = x => String(x).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]), HEAD = s => `400 ${s}px Tiro, serif`
+  let logo; const ready = () => logo ||= Promise.all([new Promise((y, n) => { const i = new Image(); i.onload = () => y(i); i.onerror = n; i.width = i.height = 600; i.src = '/logo.svg' }), ...['400 40px Anek', '600 40px Anek', '700 40px Anek', '400 40px Tiro'].map(f => document.fonts.load(f, 'বিল Aa ১২'))]).then(a => a[0]).catch(e => { logo = null; throw e })
+  /** এক পাতায় না আঁটলে একটু চেপে আঁকে, তাতেও না হলে কয়েক পাতা */
+  async function pages(d) { const im = await ready(); let A; for (const z of [1, .88, .78]) { const P = draw(d, im, z); if (P.length === 1) return P; A ||= P } return A }
+  function draw(d, im, z) {
+    const T = (s, w) => `${w || 400} ${s * z}px Anek, sans-serif`, P = []; let g, y
+    const wrap = (t, font, w) => { g.font = font; const L = []; for (const para of String(t).split('\n')) { let l = ''; for (const q of para.split(/\s+/)) { const n = l ? l + ' ' + q : q; if (l && g.measureText(n).width > w) { L.push(l); l = q } else l = n } L.push(l) } return L }
+    const put = (t, x, Y, font, col, al = 'left') => { g.font = font; g.fillStyle = col; g.textAlign = al; g.fillText(t, x, Y) }, rule = (Y, col = LINE, w = 2, a = M, b = W - M) => { g.fillStyle = col; g.fillRect(a, Y, b - a, w) }
+    const page = first => { const c = document.createElement('canvas'); c.width = W; c.height = H; g = c.getContext('2d'); P.push(c); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.globalAlpha = .045; g.drawImage(im, W / 2 - 430, H / 2 - 330, 860, 860); g.globalAlpha = 1
+      g.fillStyle = LEAF; g.fillRect(0, 0, W, 22); g.fillStyle = LIME; g.fillRect(0, 22, W, 7); const s = first ? 190 : 104; g.drawImage(im, M, 74, s, s); const x = M + s + 36
+      if (first) { put('VPD Properties & Development', x, 158, HEAD(62), LEAF); put(d.co[0], x, 212, T(33), SOFT); put(`মোবাইল ও WhatsApp ${bn(d.co[1])}   vpdproperties.pages.dev`, x, 257, T(33), SOFT); rule(300, LEAF, 5); rule(309, LIME, 2) } else { put('VPD Properties & Development', x, 138, HEAD(42), LEAF); put(d.t, W - M, 138, T(32), SOFT, 'right'); rule(204, LEAF, 4) } y = first ? 330 : 240 }
+    const need = h => { if (y + h > H - 170) { page(false); return true } return false }
+    page(true); y += 72; put(d.t, M, y + 12, HEAD(66), INK); put(`তারিখ ${d.date}`, W - M, y - 14, T(33), INK, 'right'); if (d.no) put(`নম্বর ${d.no}`, W - M, y + 30, T(33), SOFT, 'right'); y += 74
+    if (d.to?.length) { const w = (W - 2 * M) / 2, R = d.to.filter(q => q[1]); g.fillStyle = '#f0f5f0'; const h = Math.ceil(R.length / 2) * 88 + 34; g.fillRect(M, y, W - 2 * M, h); R.forEach(([a, b], i) => { const X = M + 32 + (i % 2) * w, Y = y + 48 + Math.floor(i / 2) * 88; put(a, X, Y, T(27), SOFT); put(wrap(b, T(36, 600), w - 60)[0], X, Y + 42, T(36, 600), INK) }); y += h + 46 }
+    const n = d.cols?.length || 0, cw = n > 2 ? 300 : 380, x1 = i => W - M - 20 - (n - 1 - i) * cw, fw = W - 2 * M - (n - 1) * cw - 40
+    const head = () => { g.fillStyle = LEAF; g.fillRect(M, y, W - 2 * M, 74); d.cols.forEach((c, i) => put(c, i ? x1(i) : M + 20, y + 48, T(31, 600), '#fff', i ? 'right' : 'left')); y += 74 }
+    if (n) { head(); let odd = 0; for (const r of d.rows) { if (r.length === 1) { if (need(150)) head(); put(r[0], M + 20, y + 52, T(33, 700), LEAF); y += 74; rule(y - 2); odd = 0; continue } const [t, sub] = String(r[0]).split('\n'), L = wrap(t, T(35), fw), S = sub ? wrap(sub, T(27), fw) : [], h = (L.length * 46 + S.length * 36 + 26) * z; if (need(h)) head(); if (odd++ % 2) { g.fillStyle = 'rgba(0,95,46,.035)'; g.fillRect(M, y, W - 2 * M, h) } L.forEach((l, i) => put(l, M + 20, y + (46 + i * 46) * z, T(35), INK)); S.forEach((l, i) => put(l, M + 20, y + (36 + L.length * 46 + i * 36) * z, T(27), SOFT)); for (let i = 1; i < n; i++) put(r[i] ?? '', x1(i), y + 46 * z, T(35, i === n - 1 ? 600 : 400), INK, 'right'); y += h; rule(y - 1, LINE, 1) } }
+    if (d.sum?.length) { need(d.sum.reduce((a, x) => a + (x[2] ? 104 : 58), 40) * z); y += 26 * z; for (const [a, b, big] of d.sum) { if (big) { g.fillStyle = '#0f2530'; g.fillRect(W / 2 - 60, y, W / 2 + 60 - M, 92 * z); put(a, W / 2 - 34, y + 58 * z, T(36, 600), '#fff'); put(b, W - M - 24, y + 60 * z, T(44, 700), '#f4b860', 'right'); y += 104 * z } else { put(a, W / 2 - 34, y + 42 * z, T(33), SOFT); put(b, W - M - 24, y + 42 * z, T(35, 600), INK, 'right'); y += 58 * z } } y += 20 }
+    // অনেক লাইন যোগফল হলে সই তার বাঁ পাশে বসে, আলাদা জায়গা নেয় না
+    let left = 0; if (d.sum?.length > 3 && d.sig?.length === 1 && P.length) { left = 1; rule(y - 74 * z, INK, 2, M, M + 430); put(d.sig[0], M + 215, y - 30 * z, T(30), INK, 'center') }
+    if (d.pay) { const L = wrap(d.pay, T(34), W - 2 * M - 70), h = L.length * 46 + 96; need(h + 20); y += 14; g.strokeStyle = LEAF; g.lineWidth = 3; g.strokeRect(M + 1, y, W - 2 * M - 2, h); put('টাকা যেখানে দেবেন', M + 34, y + 52, T(31, 700), LEAF); L.forEach((l, i) => put(l, M + 34, y + 100 + i * 46, T(34), INK)); y += h + 24 }
+    for (const t of d.notes || []) { const L = wrap(t, T(29), W - 2 * M); need((L.length * 40 + 14) * z); L.forEach((l, i) => put(l, M, y + (38 + i * 40) * z, T(29), SOFT)); y += (L.length * 40 + 12) * z }
+    if (d.sig?.length && !left) { need(150); const Y = Math.max(y + 105, H - 250), w = 430; d.sig.forEach((t, i) => { const x = i === d.sig.length - 1 ? W - M - w : M + i * (w + 60); rule(Y, INK, 2, x, x + w); put(t, x + w / 2, Y + 44, T(30), INK, 'center') }) }
+    P.forEach((c, i) => { g = c.getContext('2d'); rule(H - 118, LINE, 2); put('VPD Properties & Development, ' + d.co[0], M, H - 72, T(26), SOFT); put(P.length > 1 ? `পাতা ${bn(i + 1)} / ${bn(P.length)}` : '', W - M, H - 72, T(26), SOFT, 'right') }); return P
+  }
+  const jpg = c => new Promise(y => c.toBlob(y, 'image/jpeg', .9))
+  /** ছবি থেকে A4 PDF; আলাদা লাইব্রেরি লাগে না */
+  async function pdf(C) {
+    const enc = new TextEncoder(), out = [], off = []; let n = 0; const w = x => { const b = typeof x === 'string' ? enc.encode(x) : x; out.push(b); n += b.length }, obj = (i, ...b) => { off[i] = n; w(i + ' 0 obj\n'); b.forEach(w); w('\nendobj\n') }
+    w('%PDF-1.4\n'); obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, `<</Type/Pages/Count ${C.length}/Kids[${C.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}]>>`)
+    for (let i = 0; i < C.length; i++) { const a = 3 + i * 3, b = new Uint8Array(await (await jpg(C[i])).arrayBuffer()), s = 'q 595.28 0 0 841.89 0 0 cm /I Do Q'; obj(a, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${a + 1} 0 R>>>>/Contents ${a + 2} 0 R>>`); obj(a + 1, `<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>\nstream\n`, b, '\nendstream'); obj(a + 2, `<</Length ${s.length}>>\nstream\n${s}\nendstream`) }
+    const x = n, k = off.length; w(`xref\n0 ${k}\n0000000000 65535 f \n` + off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<</Size ${k}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`); return new Blob(out, { type: 'application/pdf' })
+  }
+  const save = (b, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4) }
+  /** ফোনে শেয়ারের পাতা খোলে (WhatsApp, Messenger); না পারলে ফাইল নামায়। 'shared' | 'saved' | '' */
+  async function send(files, name, text) { const F = files.map((b, i) => new File([b], name(i), { type: b.type })); if (navigator.canShare?.({ files: F })) try { await navigator.share({ files: F, text }); return 'shared' } catch (e) { if (e.name === 'AbortError') return '' } F.forEach(f => save(f, f.name)); return 'saved' }
+  return { pages, pdf, jpg, save, send }
+})()
