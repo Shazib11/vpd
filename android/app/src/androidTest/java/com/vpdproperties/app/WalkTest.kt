@@ -57,4 +57,12 @@ class WalkTest {
         tap("prop1"); Thread.sleep(2000); shot("38-one"); r.onNodeWithTag("sendwant").performScrollTo().performClick(); r.onNodeWithText("আপনার নাম লিখুন।").assertExists(); shot("39-one-form")
         r.onNodeWithTag("tolist").performScrollTo().performClick(); r.onNodeWithTag("prop1").assertExists()
     }
+    /** মালিকের কাছে পাঠানো বিল পর্দায় ও PDF-এ; তথ্য শুধু পরীক্ষার জন্য */
+    @Test fun bill() {
+        val d = org.json.JSONObject("""{"t":"খরচের রিপোর্ট","no":"VPD-১-২৬১২৩১","date":"৩১/১২/২০২৬","co":["নূরের চালা, ঢাকা ১২১২","01918444433"],"to":[["নাম","পরীক্ষার মালিক"],["মোবাইল","০১৮০০০০০০০০"],["প্রজেক্ট","পরীক্ষার ভবন"],["ফ্ল্যাট","৩A"]],"cols":["কাজ","আপনার ভাগ","এ পর্যন্ত খরচ"],"rows":[["মূল নির্মাণ\nপুরো ভবনে ধরা আছে ৬ কোটি টাকা","৩০,০৩,০০০","৬০,০০০"],["সুইমিং পুল\nপুরো ভবনে ধরা আছে ২৫ লাখ টাকা","১,২৫,০০০","শুরু হয়নি"]],"sum":[["সব কাজ মিলিয়ে","৩১,২৮,০০০ টাকা"],["VPD-এর সেবা খরচ (১০%)","৩,১২,৮০০ টাকা"],["সব মিলিয়ে","৩৪,৪০,৮০০ টাকা",1]],"pay":"পরীক্ষার ব্যাংক, শাখা","notes":["২০টি ফ্ল্যাটের মধ্যে খরচ সমান ভাগ করা।"]}""")
+        r.runOnUiThread { r.activity.setContent { AppTheme { androidx.compose.material3.Surface { androidx.compose.foundation.layout.Column { Bills(listOf(org.json.JSONObject().put("title", "খরচের রিপোর্ট").put("date", "2026-12-31").put("doc", d.toString()))) } } } } }
+        tap("bill0"); r.onNodeWithText("সুইমিং পুল").assertExists(); r.onNodeWithText("৩৪,৪০,৮০০ টাকা").assertExists(); shot("40-bill")
+        val p = android.graphics.pdf.PdfRenderer(android.os.ParcelFileDescriptor.open(r.activity.padFile(d), android.os.ParcelFileDescriptor.MODE_READ_ONLY)); val g = p.openPage(0); val b = Bitmap.createBitmap(1190, 1684, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }; g.render(b, null, null, 1); g.close(); org.junit.Assert.assertEquals(1, p.pageCount); p.close()
+        File(File(r.activity.getExternalFilesDir(null), "shots").apply { mkdirs() }, "41-bill-pdf.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }

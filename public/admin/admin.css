@@ -110,3 +110,4 @@ main.top>div>.hd h1,main.top>form>.hd h1{position:absolute;width:1px;height:1px;
 .xn{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:12px;align-items:end;margin-top:6px}@media(max-width:560px){.xn{grid-template-columns:minmax(0,1fr) 100px}.xn .b{grid-column:1/-1}}
 .pdv{display:grid;gap:18px;margin-top:18px}.pdv img{width:100%;max-width:760px;height:auto;border:1px solid var(--line);background:#fff}.pdv[aria-busy=true]{opacity:.5}
 @page{margin:12mm}#print .pg{width:100%;break-after:page}@media print{#print.full{padding:0}#print.full .pg:last-child{break-after:auto}}
+.ol{padding-left:22px}.ol li{margin:12px 0}
